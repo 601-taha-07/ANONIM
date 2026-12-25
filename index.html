@@ -341,8 +341,6 @@ nav button[aria-pressed=true]{
   font-size:.85rem;
   color:var(--mut);
 }
-
-/* GALERİ BUTONU */
 .gallery-row{
   display:flex;
   align-items:center;
@@ -372,8 +370,6 @@ nav button[aria-pressed=true]{
   font-size:.82rem;
 }
 #mediaFiles{display:none}
-
-/* GÖNDERİ YÜKLEME EKRANI */
 .post-loading{
   min-height:260px;
   display:flex;
@@ -428,11 +424,7 @@ nav button[aria-pressed=true]{
   font-size:.8rem;
   margin-top:8px;
 }
-@keyframes spin{
-  to{transform:rotate(360deg)}
-}
-
-/* MEDYA BÜYÜK GÖRÜNTÜLEME */
+@keyframes spin{to{transform:rotate(360deg)}}
 .media-viewer{
   position:fixed;
   inset:0;
@@ -450,8 +442,7 @@ nav button[aria-pressed=true]{
   align-items:center;
   justify-content:center;
 }
-.media-viewer img,
-.media-viewer video{
+.media-viewer img,.media-viewer video{
   max-width:100%;
   max-height:85vh;
   object-fit:contain;
@@ -472,8 +463,6 @@ nav button[aria-pressed=true]{
   font-size:24px;
   padding:5px 14px;
 }
-
-/* ÖZEL UYARI PENCERESİ */
 .dialog-overlay{
   position:fixed;
   inset:0;
@@ -533,18 +522,13 @@ nav button[aria-pressed=true]{
   margin:0;
   font-weight:700;
 }
-.dialog-actions .dialog-cancel{
-  background:transparent;
-}
+.dialog-actions .dialog-cancel{background:transparent}
 .dialog-actions .dialog-confirm{
   background:var(--tag);
   color:#141b3c;
   border:0;
 }
-@keyframes overlayIn{
-  from{opacity:0}
-  to{opacity:1}
-}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
 @keyframes dialogIn{
   from{opacity:0;transform:translateY(12px) scale(.97)}
   to{opacity:1;transform:translateY(0) scale(1)}
@@ -743,13 +727,11 @@ nav button[aria-pressed=true]{
 
 </main>
 
-<!-- MEDYA BÜYÜK GÖRÜNTÜLEME -->
 <div id="mediaViewer" class="media-viewer" hidden>
   <button id="mediaViewerClose" class="media-viewer-close" aria-label="Kapat">×</button>
   <div id="mediaViewerContent" class="media-viewer-content"></div>
 </div>
 
-<!-- ÖZEL UYARI PENCERESİ -->
 <div id="dialogOverlay" class="dialog-overlay" hidden>
   <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
     <div class="dialog-icon" id="dialogIcon">!</div>
@@ -1339,13 +1321,13 @@ async function loadChat() {
 
   const { data, error } = await db
     .from("items")
-    .select("id,num,body,created_at,display_no")
+    .select("id,num,body,created_at")
     .eq("kind", "chat")
     .gt(
       "created_at",
       new Date(Date.now() - 900000).toISOString()
     )
-    .order("display_no", { ascending: true })
+    .order("created_at", { ascending: true })
     .limit(200);
 
   if (error) {
@@ -1364,7 +1346,7 @@ async function loadChat() {
 
   for (const row of rows) {
     const bubble = document.createElement("div");
-    const mine = Number(row.num) === myNum;
+    const mine = Number(row.num) === Number(myNum);
 
     bubble.className =
       "bubble" + (mine ? " mine" : "");
@@ -1373,8 +1355,7 @@ async function loadChat() {
     head.className = "bubblehead";
 
     const author = document.createElement("span");
-    author.textContent =
-      "#" + row.display_no + " · Anonim " + row.num;
+    author.textContent = "Anonim " + row.num;
 
     const time = document.createElement("span");
     time.className = "bubbletime";
@@ -1458,18 +1439,18 @@ function waitForImage(img, url) {
   return new Promise(resolve => {
     let finished = false;
 
-    const done = () => {
+    const done = success => {
       if (finished) return;
       finished = true;
-      resolve();
+      resolve(success);
     };
 
-    img.onload = done;
-    img.onerror = done;
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
     img.src = url;
 
     if (img.complete) {
-      done();
+      done(img.naturalWidth > 0);
     }
   });
 }
@@ -1478,20 +1459,29 @@ function waitForVideo(video, url) {
   return new Promise(resolve => {
     let finished = false;
 
-    const done = () => {
+    const done = success => {
       if (finished) return;
       finished = true;
-      resolve();
+      resolve(success);
     };
 
-    video.addEventListener("loadedmetadata", done, { once:true });
-    video.addEventListener("error", done, { once:true });
+    video.addEventListener(
+      "loadedmetadata",
+      () => done(true),
+      { once:true }
+    );
+
+    video.addEventListener(
+      "error",
+      () => done(false),
+      { once:true }
+    );
 
     video.src = url;
     video.load();
 
     if (video.readyState >= 1) {
-      done();
+      done(true);
     }
   });
 }
@@ -1509,12 +1499,58 @@ async function createPostCard(row, progress) {
 
   const author = document.createElement("span");
   author.className = "postauthor";
-  author.textContent =
-    "#" + row.display_no + " · Anonim " + row.num;
+  author.textContent = "Anonim " + row.num;
+
+  const actions = document.createElement("div");
+  actions.style.display = "flex";
+  actions.style.alignItems = "center";
+  actions.style.gap = "5px";
+
+  const mine = Number(row.num) === Number(myNum);
+
+  if (mine) {
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "report";
+    deleteButton.style.color = "var(--danger)";
+    deleteButton.textContent = "Gönderiyi sil";
+    deleteButton.type = "button";
+
+    deleteButton.onclick = async () => {
+      const approved = await askConfirm(
+        "Bu gönderiyi kalıcı olarak silmek istediğine emin misin?",
+        "Gönderiyi sil"
+      );
+
+      if (!approved) return;
+
+      deleteButton.disabled = true;
+
+      try {
+        const result = await callData({
+          action:"delete_post",
+          id:row.id
+        });
+
+        if (result) {
+          await notify(
+            "Gönderin silindi.",
+            "Silme işlemi tamamlandı"
+          );
+
+          await loadPosts();
+        }
+      } finally {
+        deleteButton.disabled = false;
+      }
+    };
+
+    actions.append(deleteButton);
+  }
 
   const report = document.createElement("button");
   report.className = "report";
   report.textContent = "Şikayet et";
+  report.type = "button";
 
   report.onclick = async () => {
     const approved = await askConfirm(
@@ -1525,24 +1561,30 @@ async function createPostCard(row, progress) {
     if (!approved) return;
 
     const result = await callData({
-      action: "report",
-      id: row.id
+      action:"report",
+      id:row.id
     });
 
     if (result) {
-      await notify("Şikayetin yöneticiye iletildi.", "Şikayet gönderildi");
+      await notify(
+        "Şikayetin yöneticiye iletildi.",
+        "Şikayet gönderildi"
+      );
     }
   };
 
-  head.append(author, report);
+  actions.append(report);
+  head.append(author, actions);
 
   const body = document.createElement("div");
   body.className = "postbody";
-  body.textContent = row.body;
+  body.textContent = row.body || "";
 
   article.append(head, body);
 
-  const mediaItems = Array.isArray(row.media) ? row.media : [];
+  const mediaItems = Array.isArray(row.media)
+    ? row.media
+    : [];
 
   if (mediaItems.length) {
     const mediaBox = document.createElement("div");
@@ -1557,62 +1599,83 @@ async function createPostCard(row, progress) {
     });
 
     const tasks = mediaItems.map(async item => {
-      const path = String(item?.path || "");
-      const url = await signedMedia(path);
+      try {
+        const path = String(item?.path || "");
+        const url = await signedMedia(path);
 
-      if (!url) {
+        if (!url) return;
+
+        const isVideo = /\.(mp4|webm)$/i.test(path);
+
+        if (isVideo) {
+          const video = document.createElement("video");
+
+          video.controls = false;
+          video.preload = "metadata";
+          video.playsInline = true;
+          video.disablePictureInPicture = true;
+
+          video.addEventListener("click", () => {
+            openMediaViewer(url, true);
+          });
+
+          video.addEventListener("contextmenu", event => {
+            event.preventDefault();
+          });
+
+          const loaded = await waitForVideo(video, url);
+
+          if (loaded) {
+            mediaBox.append(video);
+          }
+
+        } else {
+          const img = document.createElement("img");
+
+          img.alt = "Gönderi görseli";
+          img.loading = "eager";
+          img.decoding = "async";
+          img.draggable = false;
+
+          img.addEventListener("click", () => {
+            openMediaViewer(url, false);
+          });
+
+          img.addEventListener("contextmenu", event => {
+            event.preventDefault();
+          });
+
+          const loaded = await waitForImage(img, url);
+
+          if (loaded) {
+            mediaBox.append(img);
+          }
+        }
+
+      } catch (error) {
+        console.error("Medya yüklenemedi:", error);
+      } finally {
         progress.done++;
-        updatePostLoading(progress.done, progress.total);
-        return;
+        updatePostLoading(
+          progress.done,
+          progress.total
+        );
       }
-
-      const isVideo = /\.(mp4|webm)$/i.test(path);
-
-      if (isVideo) {
-        const video = document.createElement("video");
-        video.controls = false;
-        video.preload = "metadata";
-        video.playsInline = true;
-        video.addEventListener("click", () => {
-          openMediaViewer(url, true);
-        });
-
-        await waitForVideo(video, url);
-
-        mediaBox.append(video);
-      } else {
-        const img = document.createElement("img");
-        img.alt = "Gönderi görseli";
-        img.loading = "eager";
-        img.decoding = "async";
-        img.draggable = false;
-
-        img.addEventListener("click", () => {
-          openMediaViewer(url, false);
-        });
-
-        img.addEventListener("contextmenu", event => {
-          event.preventDefault();
-        });
-
-        await waitForImage(img, url);
-
-        mediaBox.append(img);
-      }
-
-      progress.done++;
-      updatePostLoading(progress.done, progress.total);
     });
 
     await Promise.all(tasks);
 
-    article.append(mediaBox);
+    if (mediaBox.children.length) {
+      article.append(mediaBox);
+    }
   }
 
   const date = document.createElement("div");
   date.className = "posttime";
   date.textContent =
-    formatDate(row.created_at) + " · " + formatTime(row.created_at);
+    formatDate(row.created_at) +
+    " · " +
+    formatTime(row.created_at);
 
   article.append(date);
 
@@ -1628,9 +1691,9 @@ async function loadPosts() {
 
   const { data, error } = await db
     .from("items")
-    .select("id,num,body,media,created_at,display_no")
+    .select("id,num,body,media,created_at")
     .eq("kind", "post")
-    .order("display_no", { ascending: false })
+    .order("created_at", { ascending:false })
     .limit(100);
 
   if (error) {
@@ -1642,24 +1705,27 @@ async function loadPosts() {
   const rows = data || [];
 
   if (!rows.length) {
-    list.innerHTML = '<div class="empty">Henüz gönderi yok.</div>';
+    list.innerHTML =
+      '<div class="empty">Henüz gönderi yok.</div>';
     return;
   }
 
   const totalMedia = rows.reduce((sum, row) => {
-    const media = Array.isArray(row.media) ? row.media : [];
+    const media = Array.isArray(row.media)
+      ? row.media
+      : [];
+
     return sum + media.length;
   }, 0);
 
-  if (totalMedia > 0) {
-    showPostLoading(0, totalMedia);
-  } else {
-    showPostLoading(0, 1);
-  }
+  showPostLoading(
+    0,
+    totalMedia || 1
+  );
 
   const progress = {
     done:0,
-    total:totalMedia
+    total:totalMedia || 1
   };
 
   const fragment = document.createDocumentFragment();
@@ -1679,7 +1745,9 @@ async function loadPosts() {
 
   } catch (error) {
     console.error(error);
-    list.innerHTML = '<div class="empty">Gönderiler hazırlanırken bir sorun oluştu. Tekrar deneyebilirsin.</div>';
+
+    list.innerHTML =
+      '<div class="empty">Gönderiler hazırlanırken bir sorun oluştu. Tekrar deneyebilirsin.</div>';
   }
 }
 
@@ -1711,7 +1779,11 @@ async function sendChat() {
   const text = $("chatText").value.trim();
 
   if (!text) {
-    await notify("Mesaj alanı boş görünüyor. Önce göndermek istediğin mesajı yaz.", "Mesaj yazılmadı");
+    await notify(
+      "Mesaj alanı boş görünüyor. Önce göndermek istediğin mesajı yaz.",
+      "Mesaj yazılmadı"
+    );
+
     $("chatText").focus();
     return;
   }
@@ -1720,9 +1792,9 @@ async function sendChat() {
 
   try {
     const result = await callData({
-      action: "send",
-      kind: "chat",
-      body: text
+      action:"send",
+      kind:"chat",
+      body:text
     });
 
     if (result) {
@@ -1736,9 +1808,9 @@ async function sendChat() {
 
 $("chatSend").onclick = sendChat;
 
-$("chatText").addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
+$("chatText").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
     sendChat();
   }
 });
@@ -1788,7 +1860,10 @@ function renderPreview() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "×";
-    remove.setAttribute("aria-label", "Medya dosyasını kaldır");
+    remove.setAttribute(
+      "aria-label",
+      "Medya dosyasını kaldır"
+    );
 
     remove.onclick = () => {
       selectedFiles.splice(index, 1);
@@ -1806,16 +1881,24 @@ function renderPreview() {
 function updateFileInput() {
   const transfer = new DataTransfer();
 
-  selectedFiles.forEach(file => transfer.items.add(file));
+  selectedFiles.forEach(file => {
+    transfer.items.add(file);
+  });
 
   $("mediaFiles").files = transfer.files;
 }
 
 $("mediaFiles").onchange = async () => {
-  const files = Array.from($("mediaFiles").files || []);
+  const files = Array.from(
+    $("mediaFiles").files || []
+  );
 
   if (files.length + selectedFiles.length > MAX_FILES) {
-    await notify("Bir gönderiye en fazla 5 fotoğraf veya video ekleyebilirsin.", "Medya sınırı");
+    await notify(
+      "Bir gönderiye en fazla 5 fotoğraf veya video ekleyebilirsin.",
+      "Medya sınırı"
+    );
+
     updateFileInput();
     return;
   }
@@ -1830,19 +1913,28 @@ $("mediaFiles").onchange = async () => {
 
   for (const file of files) {
     if (!allowed.includes(file.type)) {
-      await notify(file.name + " dosyasının türü desteklenmiyor.", "Desteklenmeyen dosya");
+      await notify(
+        file.name + " dosyasının türü desteklenmiyor.",
+        "Desteklenmeyen dosya"
+      );
+
       updateFileInput();
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      await notify(file.name + " dosyası 50 MB sınırını aşıyor. Daha küçük bir dosya seç.", "Dosya çok büyük");
+      await notify(
+        file.name + " dosyası 50 MB sınırını aşıyor. Daha küçük bir dosya seç.",
+        "Dosya çok büyük"
+      );
+
       updateFileInput();
       return;
     }
   }
 
   selectedFiles.push(...files);
+
   renderPreview();
   updateFileInput();
 };
@@ -1855,13 +1947,21 @@ async function sendPost() {
   const body = $("postText").value.trim();
 
   if (!body) {
-    await notify("Gönderi metni boş. Paylaşmadan önce bir şeyler yazmalısın.", "Gönderi boş");
+    await notify(
+      "Gönderi metni boş. Paylaşmadan önce bir şeyler yazmalısın.",
+      "Gönderi boş"
+    );
+
     $("postText").focus();
     return;
   }
 
   if (selectedFiles.length > MAX_FILES) {
-    await notify("Bir gönderiye en fazla 5 medya dosyası ekleyebilirsin.", "Medya sınırı");
+    await notify(
+      "Bir gönderiye en fazla 5 medya dosyası ekleyebilirsin.",
+      "Medya sınırı"
+    );
+
     return;
   }
 
@@ -1870,76 +1970,116 @@ async function sendPost() {
   const uploadedPaths = [];
 
   try {
-    const { data: sessionData } = await db.auth.getSession();
+    const { data: sessionData } =
+      await db.auth.getSession();
+
     const session = sessionData.session;
 
     if (!session) {
-      await notify("Oturumun sona ermiş. Devam etmek için yeniden giriş yapmalısın.", "Oturum sona erdi");
+      await notify(
+        "Oturumun sona ermiş. Devam etmek için yeniden giriş yapmalısın.",
+        "Oturum sona erdi"
+      );
+
       return;
     }
 
     for (const file of selectedFiles) {
-      const extension = file.name.split(".").pop()?.toLowerCase();
+      const extension = file.name
+        .split(".")
+        .pop()
+        ?.toLowerCase();
 
-      const allowed = ["jpg", "jpeg", "png", "webp", "mp4", "webm"];
+      const allowed = [
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "mp4",
+        "webm"
+      ];
 
       if (!extension || !allowed.includes(extension)) {
-        throw new Error("Dosya uzantısı desteklenmiyor: " + file.name);
+        throw new Error(
+          "Dosya uzantısı desteklenmiyor: " + file.name
+        );
       }
 
       const path =
-        session.user.id + "/" +
-        crypto.randomUUID() + "." + extension;
+        session.user.id +
+        "/" +
+        crypto.randomUUID() +
+        "." +
+        extension;
 
       const { error } = await db.storage
         .from(BUCKET)
         .upload(path, file, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: file.type
+          cacheControl:"3600",
+          upsert:false,
+          contentType:file.type
         });
 
       if (error) {
-        throw new Error("Dosya yüklenemedi: " + file.name);
+        throw new Error(
+          "Dosya yüklenemedi: " + file.name
+        );
       }
 
       uploadedPaths.push(path);
     }
 
-    const media = uploadedPaths.map(path => ({ path }));
+    const media = uploadedPaths.map(path => ({
+      path
+    }));
 
     const result = await callData({
-      action: "send",
-      kind: "post",
+      action:"send",
+      kind:"post",
       body,
       media
     });
 
     if (!result) {
       if (uploadedPaths.length) {
-        await db.storage.from(BUCKET).remove(uploadedPaths);
+        await db.storage
+          .from(BUCKET)
+          .remove(uploadedPaths);
       }
+
       return;
     }
 
     $("postText").value = "";
     selectedFiles = [];
     $("mediaFiles").value = "";
+
     revokePreviews();
+
     $("preview").replaceChildren();
     updateGalleryCount();
 
-    await notify("Gönderin başarıyla paylaşıldı.", "Paylaşım tamamlandı");
+    await notify(
+      "Gönderin başarıyla paylaşıldı.",
+      "Paylaşım tamamlandı"
+    );
+
     await loadPosts();
 
   } catch (error) {
     console.error(error);
 
     if (uploadedPaths.length) {
-      await db.storage.from(BUCKET).remove(uploadedPaths);
+      await db.storage
+        .from(BUCKET)
+        .remove(uploadedPaths);
     }
 
-    await notify(error.message || "Gönderi paylaşılırken beklenmeyen bir hata oluştu.", "Paylaşım başarısız");
+    await notify(
+      error.message ||
+      "Gönderi paylaşılırken beklenmeyen bir hata oluştu.",
+      "Paylaşım başarısız"
+    );
 
   } finally {
     $("postSend").disabled = false;
@@ -1954,6 +2094,7 @@ $("postSend").onclick = sendPost;
 
 $("settingsOpen").onclick = async () => {
   showAppView("settings");
+
   await fillChangeNumbers();
   updateChangeStatus();
 };
@@ -1969,13 +2110,25 @@ $("settingsRules").onclick = () => {
 $("changeNum").onclick = async () => {
   const newNum = Number($("newNum").value);
 
-  if (!Number.isInteger(newNum) || newNum < 100 || newNum > 999) {
-    await notify("Değişiklik yapmadan önce yeni bir anonim numara seçmelisin.", "Numara seçilmedi");
+  if (
+    !Number.isInteger(newNum) ||
+    newNum < 100 ||
+    newNum > 999
+  ) {
+    await notify(
+      "Değişiklik yapmadan önce yeni bir anonim numara seçmelisin.",
+      "Numara seçilmedi"
+    );
+
     return;
   }
 
   if (newNum === myNum) {
-    await notify("Zaten bu numarayı kullanıyorsun.", "Aynı numara");
+    await notify(
+      "Zaten bu numarayı kullanıyorsun.",
+      "Aynı numara"
+    );
+
     return;
   }
 
@@ -1992,8 +2145,8 @@ $("changeNum").onclick = async () => {
 
   try {
     const result = await callData({
-      action: "change_number",
-      num: newNum
+      action:"change_number",
+      num:newNum
     });
 
     if (!result) return;
@@ -2003,11 +2156,18 @@ $("changeNum").onclick = async () => {
     const refreshed = await getMe();
 
     if (!refreshed) {
-      await notify("Numara değişikliği yapıldı ancak profil bilgisi yenilenemedi. Sayfayı yenileyip tekrar kontrol et.", "Bilgi yenilenemedi");
+      await notify(
+        "Numara değişikliği yapıldı ancak profil bilgisi yenilenemedi. Sayfayı yenileyip tekrar kontrol et.",
+        "Bilgi yenilenemedi"
+      );
+
       return;
     }
 
-    await notify("Yeni anonim numaran: " + myNum, "Numara başarıyla değiştirildi");
+    await notify(
+      "Yeni anonim numaran: " + myNum,
+      "Numara başarıyla değiştirildi"
+    );
 
     await fillChangeNumbers();
     tab(kind);
@@ -2033,7 +2193,11 @@ $("out").onclick = async () => {
   const { error } = await db.auth.signOut();
 
   if (error) {
-    await notify("Çıkış yapılırken bir sorun oluştu. Tekrar deneyebilirsin.", "Çıkış yapılamadı");
+    await notify(
+      "Çıkış yapılırken bir sorun oluştu. Tekrar deneyebilirsin.",
+      "Çıkış yapılamadı"
+    );
+
     return;
   }
 
@@ -2050,6 +2214,7 @@ $("out").onclick = async () => {
   $("chatText").value = "";
   $("mediaFiles").value = "";
   $("preview").replaceChildren();
+
   updateGalleryCount();
 
   go("home");
@@ -2073,10 +2238,16 @@ for (const element of document.querySelectorAll("[data-go]")) {
       let appView = null;
 
       if (current?.id === "app") {
-        appView = $("settingsView").hidden ? "main" : "settings";
+        appView = $("settingsView").hidden
+          ? "main"
+          : "settings";
       }
 
-      openTerms(current?.id || "signin", appView);
+      openTerms(
+        current?.id || "signin",
+        appView
+      );
+
       return;
     }
 
@@ -2085,6 +2256,7 @@ for (const element of document.querySelectorAll("[data-go]")) {
     if (destination === "signup") {
       $("ok").checked = false;
       $("steps").hidden = true;
+
       fillRegisterNumbers();
     }
   };
@@ -2098,9 +2270,9 @@ db.channel("anonim-items")
   .on(
     "postgres_changes",
     {
-      event: "*",
-      schema: "public",
-      table: "items"
+      event:"*",
+      schema:"public",
+      table:"items"
     },
     () => {
       if (
