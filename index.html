@@ -204,6 +204,16 @@ nav button[aria-pressed=true]{
   font-weight:400;
 }
 .bubblebody{font-size:.95rem}
+.chat-delete{
+  width:auto;
+  display:inline-block;
+  padding:2px 7px;
+  margin:5px 0 0;
+  border:0;
+  background:transparent;
+  color:var(--danger);
+  font-size:.75rem;
+}
 .chatcomposer{
   border-top:1px solid var(--line);
   padding:9px;
@@ -254,6 +264,10 @@ nav button[aria-pressed=true]{
   object-fit:contain;
   border-radius:10px;
   background:#080b18;
+  cursor:zoom-in;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
 }
 .postmedia video{grid-column:span 2}
 .report{
@@ -357,6 +371,47 @@ nav button[aria-pressed=true]{
   font-size:.82rem;
 }
 #mediaFiles{display:none}
+
+/* MEDYA BÜYÜK GÖRÜNTÜLEME */
+.media-viewer{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(0,0,0,.94);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:55px 12px 20px;
+}
+.media-viewer-content{
+  max-width:100%;
+  max-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.media-viewer img,
+.media-viewer video{
+  max-width:100%;
+  max-height:85vh;
+  object-fit:contain;
+  border-radius:8px;
+  -webkit-touch-callout:none;
+  user-select:none;
+}
+.media-viewer-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:auto;
+  margin:0;
+  border:0;
+  border-radius:50%;
+  background:#252525;
+  color:white;
+  font-size:24px;
+  padding:5px 14px;
+}
 
 /* ÖZEL UYARI PENCERESİ */
 .dialog-overlay{
@@ -628,6 +683,12 @@ nav button[aria-pressed=true]{
 
 </main>
 
+<!-- MEDYA BÜYÜK GÖRÜNTÜLEME -->
+<div id="mediaViewer" class="media-viewer" hidden>
+  <button id="mediaViewerClose" class="media-viewer-close" aria-label="Kapat">×</button>
+  <div id="mediaViewerContent" class="media-viewer-content"></div>
+</div>
+
 <!-- ÖZEL UYARI PENCERESİ -->
 <div id="dialogOverlay" class="dialog-overlay" hidden>
   <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
@@ -809,6 +870,81 @@ function revokePreviews() {
 
   objectUrls = [];
 }
+
+// ========================================
+// MEDYA BÜYÜK GÖRÜNTÜLEME
+// ========================================
+
+function openMediaViewer(url, isVideo) {
+  const viewer = $("mediaViewer");
+  const content = $("mediaViewerContent");
+
+  content.replaceChildren();
+
+  let media;
+
+  if (isVideo) {
+    media = document.createElement("video");
+    media.controls = true;
+    media.autoplay = true;
+    media.playsInline = true;
+  } else {
+    media = document.createElement("img");
+    media.alt = "Büyük gönderi görseli";
+    media.draggable = false;
+  }
+
+  media.src = url;
+
+  media.addEventListener("contextmenu", event => {
+    event.preventDefault();
+  });
+
+  content.append(media);
+  viewer.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  if (isVideo) {
+    media.play().catch(() => {});
+  }
+}
+
+function closeMediaViewer() {
+  const viewer = $("mediaViewer");
+  const content = $("mediaViewerContent");
+
+  const video = content.querySelector("video");
+
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  content.replaceChildren();
+  viewer.hidden = true;
+  document.body.style.overflow = "";
+}
+
+$("mediaViewerClose").onclick = closeMediaViewer;
+
+$("mediaViewer").addEventListener("click", event => {
+  if (event.target === $("mediaViewer")) {
+    closeMediaViewer();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("mediaViewer").hidden) {
+    closeMediaViewer();
+  }
+});
+
+document.addEventListener("contextmenu", event => {
+  if (event.target.closest(".postmedia")) {
+    event.preventDefault();
+  }
+});
 
 // ========================================
 // EDGE FUNCTION İSTEKLERİ
@@ -1104,7 +1240,7 @@ async function loadChat() {
 
   const { data, error } = await db
     .from("items")
-    .select("id,num,body,created_at")
+    .select("id,num,body,created_at,display_no")
     .eq("kind", "chat")
     .gt(
       "created_at",
@@ -1129,14 +1265,17 @@ async function loadChat() {
 
   for (const row of rows) {
     const bubble = document.createElement("div");
+    const mine = Number(row.num) === myNum;
+
     bubble.className =
-      "bubble" + (Number(row.num) === myNum ? " mine" : "");
+      "bubble" + (mine ? " mine" : "");
 
     const head = document.createElement("div");
     head.className = "bubblehead";
 
     const author = document.createElement("span");
-    author.textContent = "Anonim " + row.num;
+    author.textContent =
+      Number(row.display_no) + ". SOHBET MESAJI · Anonim " + row.num;
 
     const time = document.createElement("span");
     time.className = "bubbletime";
@@ -1149,6 +1288,40 @@ async function loadChat() {
     body.textContent = row.body;
 
     bubble.append(head, body);
+
+    if (mine) {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "chat-delete";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Mesajı sil";
+
+      deleteButton.onclick = async () => {
+        const approved = await askConfirm(
+          "Bu sohbet mesajını silmek istediğine emin misin?",
+          "Mesajı sil"
+        );
+
+        if (!approved) return;
+
+        deleteButton.disabled = true;
+
+        try {
+          const result = await callData({
+            action: "delete_chat_message",
+            id: row.id
+          });
+
+          if (result) {
+            await loadChat();
+          }
+        } finally {
+          deleteButton.disabled = false;
+        }
+      };
+
+      bubble.append(deleteButton);
+    }
+
     fragment.append(bubble);
   }
 
@@ -1187,7 +1360,7 @@ async function loadPosts() {
 
   const { data, error } = await db
     .from("items")
-    .select("id,num,body,media,created_at")
+    .select("id,num,body,media,created_at,display_no")
     .eq("kind", "post")
     .order("id", { ascending: false })
     .limit(100);
@@ -1216,7 +1389,8 @@ async function loadPosts() {
 
     const author = document.createElement("span");
     author.className = "postauthor";
-    author.textContent = "Anonim " + row.num;
+    author.textContent =
+      Number(row.display_no) + ". GÖNDERİ · Anonim " + row.num;
 
     const report = document.createElement("button");
     report.className = "report";
@@ -1248,8 +1422,8 @@ async function loadPosts() {
 
     const date = document.createElement("div");
     date.className = "posttime";
-    date.textContent = formatDate(row.created_at) +
-      " · " + formatTime(row.created_at);
+    date.textContent =
+      formatDate(row.created_at) + " · " + formatTime(row.created_at);
 
     article.append(head, body);
 
@@ -1270,13 +1444,25 @@ async function loadPosts() {
           const video = document.createElement("video");
           video.controls = true;
           video.preload = "metadata";
+          video.playsInline = true;
           video.src = url;
+
+          video.addEventListener("click", () => {
+            openMediaViewer(url, true);
+          });
+
           mediaBox.append(video);
         } else {
           const img = document.createElement("img");
           img.src = url;
           img.alt = "Gönderi görseli";
           img.loading = "lazy";
+          img.draggable = false;
+
+          img.addEventListener("click", () => {
+            openMediaViewer(url, false);
+          });
+
           mediaBox.append(img);
         }
       }
@@ -1647,6 +1833,7 @@ $("out").onclick = async () => {
   lastNumChange = null;
   selectedFiles = [];
 
+  closeMediaViewer();
   revokePreviews();
 
   $("chatList").replaceChildren();
