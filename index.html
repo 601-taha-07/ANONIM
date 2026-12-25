@@ -1,117 +1,1465 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ANONİM</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef1f8">
+<title>ANONİM</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{color-scheme:light dark;--bg:#eef1f8;--card:#fff;--ink:#141b3c;--mut:#5a6386;--line:#d5dbee;--tag:#ffd23f}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1430;--card:#1a2147;--ink:#eef1ff;--mut:#a3acd4;--line:#333d72}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",sans-serif}
-main{max-width:32rem;margin:auto;padding:1.25rem}h1{font-size:2.6rem;font-weight:800;margin:1rem 0 .25rem}
-h1::after{content:"100–999";font-size:.9rem;background:var(--tag);color:#141b3c;border-radius:6px;padding:.1rem .5rem;margin-left:.6rem;vertical-align:middle}
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f8;
+  --card:#fff;
+  --ink:#141b3c;
+  --mut:#68708f;
+  --line:#d5dbee;
+  --tag:#ffd23f;
+  --mine:#e4eaff;
+  --other:#fff;
+  --danger:#d94b59;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1430;
+    --card:#1a2147;
+    --ink:#eef1ff;
+    --mut:#a3acd4;
+    --line:#333d72;
+    --mine:#303d70;
+    --other:#1a2147;
+    --danger:#ff7180;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 "Bricolage Grotesque",sans-serif;
+}
+main{
+  max-width:650px;
+  margin:auto;
+  padding:18px;
+  min-height:100vh;
+}
+h1{
+  font-size:2.5rem;
+  font-weight:800;
+  margin:12px 0 3px;
+  letter-spacing:-2px;
+}
+h1::after{
+  content:"100–999";
+  font-size:.85rem;
+  letter-spacing:0;
+  background:var(--tag);
+  color:#141b3c;
+  border-radius:6px;
+  padding:3px 8px;
+  margin-left:8px;
+  vertical-align:middle;
+}
+h2{margin:12px 0}
 p{color:var(--mut)}
-input,select,textarea,button,.btn{display:block;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:.5rem 0;text-align:center}
-.main{background:var(--tag);color:#141b3c;border:0;font-weight:600}button,.btn{cursor:pointer;text-decoration:none}
-:focus-visible{outline:3px solid #6d7cff}label{display:flex;gap:.6rem;margin:.8rem 0}label input{width:auto;margin:0}
-.rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem 1rem;max-height:14rem;overflow:auto;font-size:.9rem}
-.rules ul{padding-left:1.1rem}nav{display:flex;gap:.5rem}nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-article{background:var(--card);border-radius:14px;padding:.9rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
-article b{background:var(--tag);color:#141b3c;border-radius:6px;padding:.1rem .5rem}
-article button{display:inline;float:right;width:auto;border:0;padding:0;margin:0;color:var(--mut);font-size:.85rem}
+button,input,select,textarea,.btn{
+  display:block;
+  width:100%;
+  font:inherit;
+  color:inherit;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:8px 0;
+}
+button,.btn{cursor:pointer;text-decoration:none;text-align:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+.main{
+  background:var(--tag);
+  color:#141b3c;
+  border:0;
+  font-weight:700;
+}
+.secondary{background:transparent}
+.danger{
+  color:var(--danger);
+  border-color:var(--danger);
+  background:transparent;
+}
+:focus-visible{outline:3px solid #6d7cff}
+label{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:12px 0;
+}
+label input{width:auto;margin:0}
+.rules{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 16px;
+  max-height:210px;
+  overflow:auto;
+  font-size:.9rem;
+}
+.rules ul{padding-left:18px}
+nav{
+  display:flex;
+  gap:8px;
+  margin:12px 0;
+}
+nav button{
+  flex:1;
+  margin:0;
+  font-weight:700;
+}
+nav button[aria-pressed=true]{
+  background:var(--ink);
+  color:var(--bg);
+}
 [hidden]{display:none!important}
-</style></head><body><main>
-<h1>ANONİM</h1>
-<section id="home"><p>İsmin değil, numaran konuşsun.</p>
-<button class="main" data-go="signin">Giriş yap</button><button data-go="signup">Kayıt ol</button></section>
+.muted{color:var(--mut);font-size:.88rem}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  margin:12px 0;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.topbar button{
+  width:auto;
+  margin:0;
+  padding:9px 13px;
+}
+.chatbox{
+  height:min(58vh,520px);
+  min-height:300px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:17px;
+}
+.chathead{
+  padding:10px 14px;
+  border-bottom:1px solid var(--line);
+  font-weight:700;
+}
+.chatmessages{
+  flex:1;
+  overflow-y:auto;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  overscroll-behavior:contain;
+}
+.bubble{
+  max-width:85%;
+  padding:9px 12px;
+  border-radius:15px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  background:var(--other);
+  border:1px solid var(--line);
+  align-self:flex-start;
+}
+.bubble.mine{
+  background:var(--mine);
+  align-self:flex-end;
+}
+.bubblehead{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  font-size:.8rem;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.bubbletime{
+  color:var(--mut);
+  font-size:.7rem;
+  font-weight:400;
+}
+.bubblebody{font-size:.95rem}
+.chatcomposer{
+  border-top:1px solid var(--line);
+  padding:9px;
+  display:flex;
+  gap:8px;
+  align-items:flex-end;
+}
+.chatcomposer textarea{
+  margin:0;
+  resize:none;
+  min-height:44px;
+  max-height:110px;
+  text-align:left;
+}
+.chatcomposer button{
+  width:auto;
+  min-width:78px;
+  margin:0;
+}
+.post{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:13px;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+.posthead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:8px;
+}
+.postauthor{font-weight:800}
+.posttime{font-size:.75rem;color:var(--mut)}
+.postbody{white-space:pre-wrap}
+.postmedia{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin-top:10px;
+}
+.postmedia img,.postmedia video{
+  display:block;
+  width:100%;
+  max-height:300px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#080b18;
+}
+.postmedia video{grid-column:span 2}
+.report{
+  width:auto;
+  padding:4px 8px;
+  margin:0;
+  border:0;
+  background:transparent;
+  color:var(--mut);
+  font-size:.8rem;
+}
+.composer{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  margin-top:12px;
+}
+.composer textarea{
+  text-align:left;
+  resize:vertical;
+  min-height:80px;
+}
+.composer-actions{
+  display:flex;
+  gap:8px;
+}
+.composer-actions button{flex:1}
+.preview{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:8px 0;
+}
+.previewitem{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  min-width:0;
+}
+.previewitem img,.previewitem video{
+  width:100%;
+  height:110px;
+  object-fit:cover;
+  display:block;
+}
+.previewitem button{
+  position:absolute;
+  top:5px;
+  right:5px;
+  width:auto;
+  margin:0;
+  padding:3px 8px;
+  background:#171b30;
+  color:white;
+  border:0;
+}
+.empty{
+  text-align:center;
+  color:var(--mut);
+  padding:35px 10px;
+}
+.settings-row{
+  border-bottom:1px solid var(--line);
+  padding:10px 0;
+}
+.settings-row:last-child{border:0}
+.status{
+  font-size:.85rem;
+  color:var(--mut);
+}
+@media(max-width:420px){
+  main{padding:12px}
+  h1{font-size:2.15rem}
+  .chatbox{height:58vh;min-height:280px}
+  .bubble{max-width:90%}
+}
+</style>
+</head>
 
-<section id="signin" hidden><h2>Giriş yap</h2>
-<input id="ln" type="number" placeholder="Anonim Numaran (100-999)"><input id="lp" type="password" placeholder="Şifre">
-<label><input type="checkbox" id="ok2"> <span><a href="#" data-go="terms">Kuralları</a> okudum, onaylıyorum</span></label>
-<button class="main" id="login">Giriş yap</button><button data-go="home">Geri</button></section>
+<body>
+<main>
 
-<section id="terms" hidden><h2>Kurallar ve gizlilik</h2><div class="rules"><ul>
-<li>Cinsel içerik, tehdit, hakaret, zorbalık ve yasa dışı paylaşım yasaktır.</li>
-<li>Başkasının adını, fotoğrafını veya özel bilgisini paylaşmak yasaktır.</li>
-<li>Kurallara uymayan hesap yasaklanır. Gerekirse kayıtlar yetkili kurumlara verilir.</li>
-<li>Diğer kullanıcılar yalnızca numaranı görür. Site yöneticisi kimlik bilgilerini (Telegram adı, ID, telefon) ve yazdığın her şeyi görür.</li>
-<li>Hesabından yazılanlardan sen sorumlusun.</li></ul></div>
-<button data-go="signin">Girişe dön</button><button data-go="home">Ana ekran</button></section>
+<header class="topbar">
+  <h1>ANONİM</h1>
+</header>
 
-<section id="signup" hidden><h2>Kayıt ol</h2><p>1. Kuralları onayla</p><div class="rules"><ul>
-<li>Cinsel içerik, tehdit, hakaret, zorbalık ve yasa dışı paylaşım yasaktır.</li>
-<li>Başkasının adını, fotoğrafını veya özel bilgisini paylaşmak yasaktır.</li>
-<li>Kurallara uymayan hesap yasaklanır. Gerekirse kayıtlar yetkili kurumlara verilir.</li>
-<li>Diğer kullanıcılar yalnızca numaranı görür. Site yöneticisi kimlik bilgilerini (Telegram adı, ID, telefon) ve yazdığın her şeyi görür.</li>
-<li>Hesabından yazılanlardan sen sorumlusun.</li></ul></div>
-<label><input type="checkbox" id="ok"> Okudum, onaylıyorum</label>
-<div id="steps" hidden><p>2. Numaranı doğrula</p><a class="btn" id="bot" target="_blank" rel="noopener">Telegram’ı aç</a>
-<input id="code" placeholder="Botun verdiği kod">
-<p>3. Anonim kimliğini seç</p><select id="num"></select><input id="pw" type="password" placeholder="Şifre (en az 8 karakter)">
-<button class="main" id="reg">Hesabı oluştur</button></div>
-<button data-go="home">Geri</button></section>
+<!-- ANA SAYFA -->
+<section id="home">
+  <p>İsmin değil, numaran konuşsun.</p>
+  <button class="main" data-go="signin">Giriş yap</button>
+  <button data-go="signup">Kayıt ol</button>
+</section>
 
+<!-- GİRİŞ -->
+<section id="signin" hidden>
+  <h2>Giriş yap</h2>
+  <input id="ln" type="number" min="100" max="999" placeholder="Anonim numaran">
+  <input id="lp" type="password" placeholder="Şifre">
+
+  <label>
+    <input type="checkbox" id="ok2">
+    <span><a href="#" data-go="terms">Kuralları</a> okudum, onaylıyorum</span>
+  </label>
+
+  <button class="main" id="login">Giriş yap</button>
+  <button data-go="home">Geri</button>
+</section>
+
+<!-- KURALLAR -->
+<section id="terms" hidden>
+  <h2>Kurallar ve gizlilik</h2>
+  <div class="rules">
+    <ul>
+      <li>Cinsel içerik, tehdit, hakaret, zorbalık ve yasa dışı paylaşım yasaktır.</li>
+      <li>Başkasının adını, fotoğrafını veya özel bilgisini paylaşmak yasaktır.</li>
+      <li>Kurallara uymayan hesap yasaklanabilir.</li>
+      <li>Diğer kullanıcılar yalnızca anonim numaranı görür.</li>
+      <li>Site yöneticisi kayıt bilgilerini ve içeriklerini görebilir.</li>
+      <li>Telefon ve Telegram bilgilerinin işlenmesi hakkında bilgilendirmeyi okuyup anlamadan kayıt olma.</li>
+    </ul>
+  </div>
+  <button data-go="signin">Girişe dön</button>
+  <button data-go="signup">Kayıta dön</button>
+  <button data-go="home">Ana ekran</button>
+</section>
+
+<!-- KAYIT -->
+<section id="signup" hidden>
+  <h2>Kayıt ol</h2>
+  <p>1. Kuralları oku ve onayla.</p>
+
+  <div class="rules">
+    <ul>
+      <li>Cinsel içerik, tehdit, hakaret, zorbalık ve yasa dışı paylaşım yasaktır.</li>
+      <li>Başkasının adını, fotoğrafını veya özel bilgisini paylaşmak yasaktır.</li>
+      <li>Kurallara uymayan hesap yasaklanabilir.</li>
+      <li>Diğer kullanıcılar yalnızca anonim numaranı görür.</li>
+      <li>Site yöneticisi kayıt bilgilerini ve içeriklerini görebilir.</li>
+    </ul>
+  </div>
+
+  <label>
+    <input type="checkbox" id="ok">
+    Okudum, onaylıyorum
+  </label>
+
+  <div id="steps" hidden>
+    <p>2. Telegram üzerinden numaranı doğrula.</p>
+    <a class="btn" id="bot" target="_blank" rel="noopener">Telegram'ı aç</a>
+
+    <input id="code" placeholder="Botun verdiği kod">
+
+    <p>3. Anonim numaranı seç.</p>
+    <select id="num">
+      <option value="">Numara yükleniyor...</option>
+    </select>
+
+    <input id="pw" type="password" placeholder="Şifre (en az 8 karakter)">
+
+    <button class="main" id="reg">Hesabı oluştur</button>
+  </div>
+
+  <button data-go="home">Geri</button>
+</section>
+
+<!-- UYGULAMA -->
 <section id="app" hidden>
-<p id="me"></p><nav><button id="t-chat">Sohbet</button><button id="t-post">Gönderiler</button></nav>
-<p id="info"></p><div id="list"></div>
-<textarea id="text" maxlength="1000" placeholder="Bir şeyler yaz"></textarea>
-<button class="main" id="send">Gönder</button><button id="out">Çıkış yap</button>
-</section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-// BU 3 SATIRI DOLDUR
-const URL_="https://krgfboxwcbzzoorjhabw.supabase.co";
-const KEY="sb_publishable_ySWtaDvWRWrgOGC_3gozag_fCHAQqMC";
-const BOT="bizanonimiz_bot";
 
-const db=supabase.createClient(URL_,KEY),$=id=>document.getElementById(id);
-let kind="chat";
-$("bot").href="https://t.me/"+BOT+"?start=kayit";
-const mail=n=>`n${n}@anon.example.com`;
-async function call(body){
-  const {data,error}=await db.functions.invoke("bot",{body});
-  if(error||data.error){alert(data?.error||"Bağlantı hatası");return false}
+  <div class="topbar">
+    <div>
+      <strong id="me">Sen: Anonim ---</strong>
+      <div class="muted">ANONİM topluluğu</div>
+    </div>
+    <button id="settingsOpen">Ayarlar ⚙</button>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="mainApp">
+
+    <nav>
+      <button id="t-chat" aria-pressed="true">Sohbet</button>
+      <button id="t-post" aria-pressed="false">Gönderiler</button>
+    </nav>
+
+    <p id="info" class="muted"></p>
+
+    <!-- SOHBET -->
+    <div id="chatView">
+      <div class="chatbox">
+        <div class="chathead">Sohbet</div>
+        <div id="chatList" class="chatmessages">
+          <div class="empty">Mesajlar yükleniyor...</div>
+        </div>
+
+        <div class="chatcomposer">
+          <textarea id="chatText" maxlength="1000" rows="1" placeholder="Mesajını yaz..."></textarea>
+          <button class="main" id="chatSend">Gönder</button>
+        </div>
+      </div>
+      <p class="muted">Sohbet mesajları 15 dakika sonra silinir.</p>
+    </div>
+
+    <!-- GÖNDERİLER -->
+    <div id="postView" hidden>
+      <div id="postList">
+        <div class="empty">Gönderiler yükleniyor...</div>
+      </div>
+
+      <div class="composer">
+        <strong>Yeni gönderi</strong>
+        <textarea id="postText" maxlength="1000" placeholder="Ne paylaşmak istiyorsun?"></textarea>
+
+        <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
+        <p class="muted">En fazla 5 fotoğraf/video. Dosya başına en fazla 50 MB.</p>
+
+        <div id="preview" class="preview"></div>
+
+        <button class="main" id="postSend">Gönderiyi paylaş</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR -->
+  <div id="settingsView" hidden>
+    <div class="topbar">
+      <h2>Ayarlar</h2>
+      <button id="settingsBack">Geri</button>
+    </div>
+
+    <div class="panel">
+      <h3>Hesap bilgileri</h3>
+      <div class="settings-row">
+        <div class="muted">Anonim numaran</div>
+        <strong id="settingsNum">---</strong>
+      </div>
+      <div class="settings-row">
+        <div class="muted">Numara değiştirme</div>
+        <div id="changeStatus" class="status">Bilgiler yükleniyor...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Anonim numaranı değiştir</h3>
+      <p class="muted">Numaranı 30 günde bir değiştirebilirsin. Eski gönderilerin ve mesajların yeni numaranla görünür.</p>
+      <select id="newNum">
+        <option value="">Yeni numara seç</option>
+      </select>
+      <button class="main" id="changeNum">Numaramı değiştir</button>
+    </div>
+
+    <div class="panel">
+      <h3>Kurallar ve gizlilik</h3>
+      <button id="settingsRules">Kuralları görüntüle</button>
+    </div>
+
+    <button class="danger" id="out">Çıkış yap</button>
+  </div>
+
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+<script>
+"use strict";
+
+// ========================================
+// SUPABASE AYARLARI
+// ========================================
+
+const URL_ = "https://krgfboxwcbzzoorjhabw.supabase.co";
+const KEY = "sb_publishable_ySWtaDvWRWrgOGC_3gozag_fCHAQqMC";
+const BOT = "bizanonimiz_bot";
+
+const db = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+
+const BUCKET = "post-media";
+const MAX_FILES = 5;
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+let kind = "chat";
+let myNum = null;
+let lastNumChange = null;
+let selectedFiles = [];
+let loading = false;
+let objectUrls = [];
+
+// ========================================
+// GENEL YARDIMCILAR
+// ========================================
+
+const mail = n => `n${n}@anon.example.com`;
+
+$("bot").href = "https://t.me/" + BOT + "?start=kayit";
+
+function escapeText(value) {
+  return String(value ?? "");
+}
+
+function formatTime(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  return date.toLocaleTimeString("tr-TR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function formatDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleDateString("tr-TR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function go(id) {
+  document.querySelectorAll("main > section").forEach(section => {
+    section.hidden = section.id !== id;
+  });
+
+  window.scrollTo(0, 0);
+}
+
+function showAppView(view) {
+  $("mainApp").hidden = view !== "main";
+  $("settingsView").hidden = view !== "settings";
+}
+
+function revokePreviews() {
+  for (const url of objectUrls) {
+    URL.revokeObjectURL(url);
+  }
+
+  objectUrls = [];
+}
+
+// ========================================
+// EDGE FUNCTION İSTEKLERİ
+// ========================================
+
+async function callData(body) {
+  const { data, error } = await db.functions.invoke("bot", {
+    body
+  });
+
+  if (error) {
+    console.error(error);
+    alert("Sunucu bağlantısında hata oluştu.");
+    return null;
+  }
+
+  if (!data || data.error) {
+    alert(data?.error || "İşlem gerçekleştirilemedi.");
+    return null;
+  }
+
+  return data;
+}
+
+async function call(body) {
+  const data = await callData(body);
+  return !!data;
+}
+
+// ========================================
+// NUMARA LİSTESİ
+// ========================================
+
+async function getUsedNumbers() {
+  const { data, error } = await db.rpc("used_numbers");
+
+  if (error) {
+    console.error(error);
+    throw new Error("Numaralar yüklenemedi.");
+  }
+
+  return new Set((data || []).map(Number));
+}
+
+async function fillRegisterNumbers() {
+  try {
+    const used = await getUsedNumbers();
+
+    const select = $("num");
+    select.replaceChildren(
+      new Option("Anonim numaranı seç", "")
+    );
+
+    for (let n = 100; n <= 999; n++) {
+      if (!used.has(n)) {
+        select.add(new Option(String(n), String(n)));
+      }
+    }
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function fillChangeNumbers() {
+  try {
+    const used = await getUsedNumbers();
+
+    const select = $("newNum");
+    select.replaceChildren(
+      new Option("Yeni numara seç", "")
+    );
+
+    for (let n = 100; n <= 999; n++) {
+      if (!used.has(n) && n !== myNum) {
+        select.add(new Option(String(n), String(n)));
+      }
+    }
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+// ========================================
+// OTURUM VE PROFİL
+// ========================================
+
+async function getMe() {
+  const data = await callData({ action: "me" });
+
+  if (!data || !Number.isInteger(Number(data.num))) {
+    return false;
+  }
+
+  myNum = Number(data.num);
+  lastNumChange = data.last_num_change || null;
+
+  $("me").textContent = "Sen: Anonim " + myNum;
+  $("settingsNum").textContent = "Anonim " + myNum;
+
+  updateChangeStatus();
+
   return true;
 }
-async function numbers(){
-  const {data}=await db.rpc("used_numbers"),used=new Set(data||[]);
-  $("num").replaceChildren(new Option("Anonim numaranı seç",""));
-  for(let n=100;n<1000;n++)if(!used.has(n))$("num").add(new Option(n,n));
+
+function updateChangeStatus() {
+  const status = $("changeStatus");
+  const button = $("changeNum");
+
+  if (!lastNumChange) {
+    status.textContent = "Numaranı değiştirebilirsin.";
+    button.disabled = false;
+    return;
+  }
+
+  const last = new Date(lastNumChange);
+  const next = new Date(last.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const remaining = next.getTime() - Date.now();
+
+  if (remaining <= 0) {
+    status.textContent =
+      "Son değişiklik: " + formatDate(lastNumChange) +
+      ". Yeni numara seçebilirsin.";
+
+    button.disabled = false;
+    return;
+  }
+
+  const days = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+
+  status.textContent =
+    "Son değişiklik: " + formatDate(lastNumChange) +
+    ". Yeniden değiştirmek için yaklaşık " + days + " gün beklemelisin.";
+
+  button.disabled = true;
 }
-async function load(){
-  const k=kind;
-  let q=db.from("items").select().eq("kind",k).order("id",{ascending:false}).limit(100);
-  if(k==="chat")q=q.gt("created_at",new Date(Date.now()-9e5).toISOString());
-  const {data}=await q;if(k!==kind)return;
-  const rows=data||[];if(k==="chat")rows.reverse();
-  $("list").replaceChildren(...rows.map(r=>{
-    const a=document.createElement("article"),b=document.createElement("b"),x=document.createElement("button");
-    b.textContent="Anonim "+r.num;x.textContent="Şikayet et";
-    x.onclick=async()=>{if(await call({action:"report",id:r.id}))alert("Şikayet iletildi")};
-    a.append(b,x,"\n"+r.body);return a;
-  }));
+
+async function show() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    myNum = null;
+    $("list")?.replaceChildren();
+    go("home");
+    return;
+  }
+
+  go("app");
+  showAppView("main");
+
+  const ok = await getMe();
+
+  if (!ok) {
+    await db.auth.signOut();
+    go("home");
+    return;
+  }
+
+  tab(kind);
 }
-function tab(k){kind=k;for(const t of["chat","post"])$("t-"+t).setAttribute("aria-pressed",t===k);$("info").textContent=k==="chat"?"Mesajlar 15 dakika sonra kaybolur.":"Gönderiler kalıcıdır.";load()}
-function go(id){for(const e of document.querySelectorAll("section"))e.hidden=e.id!==id;scrollTo(0,0)}
-for(const e of document.querySelectorAll("[data-go]"))e.onclick=ev=>{ev.preventDefault();go(e.dataset.go);if(e.dataset.go==="signup")numbers()};
-$("ok").onchange=()=>$("steps").hidden=!$("ok").checked;
-async function show(){
-  const {data}=await db.auth.getSession();
-  if(!data.session){$("list").replaceChildren();return go("home")}
-  $("me").textContent="Sen: Anonim "+data.session.user.email.match(/\d+/)[0];
-  go("app");tab(kind);
+
+// ========================================
+// GİRİŞ
+// ========================================
+
+async function login(n, password) {
+  const num = Number(n);
+
+  if (!Number.isInteger(num) || num < 100 || num > 999) {
+    alert("100-999 arasında bir numara gir.");
+    return;
+  }
+
+  const { error } = await db.auth.signInWithPassword({
+    email: mail(num),
+    password
+  });
+
+  if (error) {
+    alert("Numara veya şifre yanlış.");
+    return;
+  }
+
+  await show();
 }
-async function login(n,p){
-  const {error}=await db.auth.signInWithPassword({email:mail(n),password:p});
-  if(error)return alert("Numara veya şifre yanlış");show();
-}
-$("login").onclick=()=>$("ok2").checked?login($("ln").value,$("lp").value):alert("Önce kuralları onayla");
-$("reg").onclick=async()=>{
-  if(!$("ok").checked)return alert("Kuralları kabul etmelisin");
-  const num=+$("num").value,password=$("pw").value;
-  if(await call({action:"register",code:$("code").value.trim(),num,password,accepted:true}))login(num,password);
+
+$("login").onclick = () => {
+  if (!$("ok2").checked) {
+    alert("Önce kuralları onaylamalısın.");
+    return;
+  }
+
+  login($("ln").value, $("lp").value);
 };
-$("send").onclick=async()=>{if(await call({action:"send",kind,body:$("text").value})){$("text").value="";load()}};
-$("out").onclick=async()=>{await db.auth.signOut();show()};
-$("t-chat").onclick=()=>tab("chat");$("t-post").onclick=()=>tab("post");
-db.channel("x").on("postgres_changes",{event:"*",schema:"public",table:"items"},load).subscribe();
-setInterval(()=>{if(!$("app").hidden)load()},30000);
+
+// ========================================
+// KAYIT
+// ========================================
+
+$("ok").onchange = () => {
+  $("steps").hidden = !$("ok").checked;
+};
+
+$("reg").onclick = async () => {
+  if (!$("ok").checked) {
+    alert("Kuralları kabul etmelisin.");
+    return;
+  }
+
+  const num = Number($("num").value);
+  const password = $("pw").value;
+  const code = $("code").value.trim();
+
+  if (!Number.isInteger(num) || num < 100 || num > 999) {
+    alert("Bir anonim numara seç.");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 72) {
+    alert("Şifre 8-72 karakter arasında olmalı.");
+    return;
+  }
+
+  if (!/^[a-f0-9]{10}$/i.test(code)) {
+    alert("Telegram kodunu kontrol et.");
+    return;
+  }
+
+  $("reg").disabled = true;
+
+  try {
+    const result = await callData({
+      action: "register",
+      code,
+      num,
+      password,
+      accepted: true
+    });
+
+    if (!result) return;
+
+    alert("Hesabın oluşturuldu. Giriş yapılıyor...");
+    await login(num, password);
+
+  } finally {
+    $("reg").disabled = false;
+  }
+};
+
+// ========================================
+// SEKME DEĞİŞTİRME
+// ========================================
+
+function tab(k) {
+  kind = k;
+
+  $("t-chat").setAttribute(
+    "aria-pressed",
+    String(k === "chat")
+  );
+
+  $("t-post").setAttribute(
+    "aria-pressed",
+    String(k === "post")
+  );
+
+  $("chatView").hidden = k !== "chat";
+  $("postView").hidden = k !== "post";
+
+  $("info").textContent =
+    k === "chat"
+      ? "Sohbet mesajları 15 dakika sonra silinir."
+      : "Gönderiler kalıcıdır.";
+
+  load();
+}
+
+$("t-chat").onclick = () => tab("chat");
+$("t-post").onclick = () => tab("post");
+
+// ========================================
+// SOHBET MESAJLARINI YÜKLE
+// ========================================
+
+async function loadChat() {
+  const list = $("chatList");
+
+  const nearBottom =
+    list.scrollHeight - list.scrollTop - list.clientHeight < 100;
+
+  const { data, error } = await db
+    .from("items")
+    .select("id,num,body,created_at")
+    .eq("kind", "chat")
+    .gt(
+      "created_at",
+      new Date(Date.now() - 900000).toISOString()
+    )
+    .order("id", { ascending: true })
+    .limit(200);
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const rows = data || [];
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">Henüz mesaj yok.</div>';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  for (const row of rows) {
+    const bubble = document.createElement("div");
+    bubble.className =
+      "bubble" + (Number(row.num) === myNum ? " mine" : "");
+
+    const head = document.createElement("div");
+    head.className = "bubblehead";
+
+    const author = document.createElement("span");
+    author.textContent = "Anonim " + row.num;
+
+    const time = document.createElement("span");
+    time.className = "bubbletime";
+    time.textContent = formatTime(row.created_at);
+
+    head.append(author, time);
+
+    const body = document.createElement("div");
+    body.className = "bubblebody";
+    body.textContent = row.body;
+
+    bubble.append(head, body);
+
+    fragment.append(bubble);
+  }
+
+  list.replaceChildren(fragment);
+
+  if (nearBottom) {
+    list.scrollTop = list.scrollHeight;
+  }
+}
+
+// ========================================
+// MEDYA URL OLUŞTURMA
+// ========================================
+
+async function signedMedia(path) {
+  if (!path || typeof path !== "string") return null;
+
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .createSignedUrl(path, 3600);
+
+  if (error || !data?.signedUrl) {
+    console.error(error);
+    return null;
+  }
+
+  return data.signedUrl;
+}
+
+// ========================================
+// GÖNDERİLERİ YÜKLE
+// ========================================
+
+async function loadPosts() {
+  const list = $("postList");
+
+  const { data, error } = await db
+    .from("items")
+    .select("id,num,body,media,created_at")
+    .eq("kind", "post")
+    .order("id", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Gönderiler yüklenemedi.";
+    return;
+  }
+
+  const rows = data || [];
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">Henüz gönderi yok.</div>';
+    return;
+  }
+
+  list.replaceChildren();
+
+  for (const row of rows) {
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const head = document.createElement("div");
+    head.className = "posthead";
+
+    const author = document.createElement("span");
+    author.className = "postauthor";
+    author.textContent = "Anonim " + row.num;
+
+    const report = document.createElement("button");
+    report.className = "report";
+    report.textContent = "Şikayet et";
+
+    report.onclick = async () => {
+      if (!confirm("Bu gönderiyi şikayet etmek istiyor musun?")) return;
+
+      const result = await callData({
+        action: "report",
+        id: row.id
+      });
+
+      if (result) alert("Şikayetin iletildi.");
+    };
+
+    head.append(author, report);
+
+    const body = document.createElement("div");
+    body.className = "postbody";
+    body.textContent = row.body;
+
+    const date = document.createElement("div");
+    date.className = "posttime";
+    date.textContent = formatDate(row.created_at) +
+      " · " + formatTime(row.created_at);
+
+    article.append(head, body);
+
+    const media = Array.isArray(row.media) ? row.media : [];
+
+    if (media.length) {
+      const mediaBox = document.createElement("div");
+      mediaBox.className = "postmedia";
+
+      for (const item of media) {
+        const url = await signedMedia(item?.path);
+        if (!url) continue;
+
+        const path = String(item.path);
+        const isVideo = /\.(mp4|webm)$/i.test(path);
+
+        if (isVideo) {
+          const video = document.createElement("video");
+          video.controls = true;
+          video.preload = "metadata";
+          video.src = url;
+          mediaBox.append(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "Gönderi görseli";
+          img.loading = "lazy";
+          mediaBox.append(img);
+        }
+      }
+
+      article.append(mediaBox);
+    }
+
+    article.append(date);
+    list.append(article);
+  }
+}
+
+// ========================================
+// İÇERİK YÜKLEME
+// ========================================
+
+async function load() {
+  if (loading) return;
+
+  loading = true;
+
+  try {
+    if (kind === "chat") {
+      await loadChat();
+    } else {
+      await loadPosts();
+    }
+  } finally {
+    loading = false;
+  }
+}
+
+// ========================================
+// SOHBET GÖNDERME
+// ========================================
+
+async function sendChat() {
+  const text = $("chatText").value.trim();
+
+  if (!text) {
+    alert("Mesaj yazmalısın.");
+    return;
+  }
+
+  $("chatSend").disabled = true;
+
+  try {
+    const result = await callData({
+      action: "send",
+      kind: "chat",
+      body: text
+    });
+
+    if (result) {
+      $("chatText").value = "";
+      await loadChat();
+    }
+  } finally {
+    $("chatSend").disabled = false;
+  }
+}
+
+$("chatSend").onclick = sendChat;
+
+$("chatText").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendChat();
+  }
+});
+
+// ========================================
+// MEDYA SEÇME VE ÖNİZLEME
+// ========================================
+
+function renderPreview() {
+  revokePreviews();
+
+  const preview = $("preview");
+  preview.replaceChildren();
+
+  selectedFiles.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    objectUrls.push(url);
+
+    const item = document.createElement("div");
+    item.className = "previewitem";
+
+    let media;
+
+    if (file.type.startsWith("video/")) {
+      media = document.createElement("video");
+      media.src = url;
+      media.muted = true;
+    } else {
+      media = document.createElement("img");
+      media.src = url;
+      media.alt = "Önizleme";
+    }
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+
+    remove.onclick = () => {
+      selectedFiles.splice(index, 1);
+      renderPreview();
+      updateFileInput();
+    };
+
+    item.append(media, remove);
+    preview.append(item);
+  });
+}
+
+function updateFileInput() {
+  const transfer = new DataTransfer();
+
+  selectedFiles.forEach(file => transfer.items.add(file));
+
+  $("mediaFiles").files = transfer.files;
+}
+
+$("mediaFiles").onchange = () => {
+  const files = Array.from($("mediaFiles").files || []);
+
+  if (files.length + selectedFiles.length > MAX_FILES) {
+    alert("En fazla 5 medya dosyası ekleyebilirsin.");
+    updateFileInput();
+    return;
+  }
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "video/mp4",
+    "video/webm"
+  ];
+
+  for (const file of files) {
+    if (!allowed.includes(file.type)) {
+      alert("Desteklenmeyen dosya türü: " + file.name);
+      updateFileInput();
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      alert(file.name + " dosyası 50 MB sınırını aşıyor.");
+      updateFileInput();
+      return;
+    }
+  }
+
+  selectedFiles.push(...files);
+  renderPreview();
+  updateFileInput();
+};
+
+// ========================================
+// GÖNDERİ PAYLAŞMA
+// ========================================
+
+async function sendPost() {
+  const body = $("postText").value.trim();
+
+  if (!body) {
+    alert("Gönderi metni yazmalısın.");
+    return;
+  }
+
+  if (selectedFiles.length > MAX_FILES) {
+    alert("En fazla 5 medya dosyası ekleyebilirsin.");
+    return;
+  }
+
+  $("postSend").disabled = true;
+
+  const uploadedPaths = [];
+
+  try {
+    const { data: sessionData } = await db.auth.getSession();
+    const session = sessionData.session;
+
+    if (!session) {
+      alert("Oturumun sona ermiş. Yeniden giriş yap.");
+      return;
+    }
+
+    // Dosyaları yükle
+    for (const file of selectedFiles) {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+
+      const allowed = ["jpg", "jpeg", "png", "webp", "mp4", "webm"];
+
+      if (!extension || !allowed.includes(extension)) {
+        throw new Error("Dosya uzantısı desteklenmiyor.");
+      }
+
+      const path =
+        session.user.id + "/" +
+        crypto.randomUUID() + "." + extension;
+
+      const { error } = await db.storage
+        .from(BUCKET)
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (error) {
+        throw new Error("Dosya yüklenemedi: " + file.name);
+      }
+
+      uploadedPaths.push(path);
+    }
+
+    const media = uploadedPaths.map(path => ({ path }));
+
+    const result = await callData({
+      action: "send",
+      kind: "post",
+      body,
+      media
+    });
+
+    if (!result) {
+      // Gönderi kaydedilemediyse yüklenen dosyaları temizle
+      if (uploadedPaths.length) {
+        await db.storage.from(BUCKET).remove(uploadedPaths);
+      }
+      return;
+    }
+
+    $("postText").value = "";
+    selectedFiles = [];
+    $("mediaFiles").value = "";
+    revokePreviews();
+    $("preview").replaceChildren();
+
+    alert("Gönderin paylaşıldı.");
+    await loadPosts();
+
+  } catch (error) {
+    console.error(error);
+
+    if (uploadedPaths.length) {
+      await db.storage.from(BUCKET).remove(uploadedPaths);
+    }
+
+    alert(error.message || "Gönderi paylaşılırken hata oluştu.");
+
+  } finally {
+    $("postSend").disabled = false;
+  }
+}
+
+$("postSend").onclick = sendPost;
+
+// ========================================
+// AYARLAR
+// ========================================
+
+$("settingsOpen").onclick = async () => {
+  showAppView("settings");
+  await fillChangeNumbers();
+  updateChangeStatus();
+};
+
+$("settingsBack").onclick = () => {
+  showAppView("main");
+};
+
+$("settingsRules").onclick = () => {
+  go("terms");
+};
+
+$("changeNum").onclick = async () => {
+  const newNum = Number($("newNum").value);
+
+  if (!Number.isInteger(newNum) || newNum < 100 || newNum > 999) {
+    alert("Yeni bir numara seçmelisin.");
+    return;
+  }
+
+  if (newNum === myNum) {
+    alert("Zaten bu numarayı kullanıyorsun.");
+    return;
+  }
+
+  if (!confirm(
+    "Anonim numaranı " + newNum +
+    " olarak değiştirmek istediğine emin misin?\n\n" +
+    "Bu işlemden sonra eski numaranı kullanarak giriş yapamazsın."
+  )) {
+    return;
+  }
+
+  $("changeNum").disabled = true;
+
+  try {
+    const result = await callData({
+      action: "change_number",
+      num: newNum
+    });
+
+    if (!result) return;
+
+    myNum = Number(result.num);
+
+    const refreshed = await getMe();
+
+    if (!refreshed) {
+      alert("Numara değişti fakat profil bilgisi yenilenemedi. Yeniden giriş yap.");
+      return;
+    }
+
+    alert("Anonim numaran başarıyla değiştirildi: " + myNum);
+
+    await fillChangeNumbers();
+    tab(kind);
+
+  } finally {
+    updateChangeStatus();
+    $("changeNum").disabled = false;
+  }
+};
+
+// ========================================
+// ÇIKIŞ
+// ========================================
+
+$("out").onclick = async () => {
+  if (!confirm("Çıkış yapmak istiyor musun?")) return;
+
+  await db.auth.signOut();
+
+  myNum = null;
+  lastNumChange = null;
+  selectedFiles = [];
+
+  revokePreviews();
+
+  $("chatList").replaceChildren();
+  $("postList").replaceChildren();
+  $("postText").value = "";
+  $("chatText").value = "";
+  $("mediaFiles").value = "";
+  $("preview").replaceChildren();
+
+  go("home");
+};
+
+// ========================================
+// SAYFA GEÇİŞLERİ
+// ========================================
+
+for (const element of document.querySelectorAll("[data-go]")) {
+  element.onclick = event => {
+    event.preventDefault();
+
+    const destination = element.dataset.go;
+
+    go(destination);
+
+    if (destination === "signup") {
+      $("ok").checked = false;
+      $("steps").hidden = true;
+      fillRegisterNumbers();
+    }
+  };
+}
+
+// ========================================
+// GERÇEK ZAMANLI GÜNCELLEME
+// ========================================
+
+db.channel("anonim-items")
+  .on(
+    "postgres_changes",
+    {
+      event: "*",
+      schema: "public",
+      table: "items"
+    },
+    () => {
+      if (
+        !$("app").hidden &&
+        !$("mainApp").hidden
+      ) {
+        load();
+      }
+    }
+  )
+  .subscribe();
+
+setInterval(() => {
+  if (
+    !$("app").hidden &&
+    !$("mainApp").hidden
+  ) {
+    load();
+  }
+}, 30000);
+
+// ========================================
+// BAŞLAT
+// ========================================
+
 show();
-</script></body></html>
+
+</script>
+</body>
+</html>
