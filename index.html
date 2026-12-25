@@ -268,6 +268,7 @@ nav button[aria-pressed=true]{
   -webkit-touch-callout:none;
   -webkit-user-select:none;
   user-select:none;
+  -webkit-user-drag:none;
 }
 .postmedia video{grid-column:span 2}
 .report{
@@ -371,6 +372,65 @@ nav button[aria-pressed=true]{
   font-size:.82rem;
 }
 #mediaFiles{display:none}
+
+/* GÖNDERİ YÜKLEME EKRANI */
+.post-loading{
+  min-height:260px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:35px 20px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  margin:12px 0;
+  text-align:center;
+}
+.loading-spinner{
+  width:48px;
+  height:48px;
+  border:4px solid var(--line);
+  border-top-color:var(--tag);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin-bottom:20px;
+}
+.loading-title{
+  font-weight:800;
+  font-size:1.05rem;
+  margin-bottom:5px;
+}
+.loading-percent{
+  font-size:1.5rem;
+  font-weight:800;
+  margin:10px 0;
+  font-variant-numeric:tabular-nums;
+}
+.loading-track{
+  width:100%;
+  max-width:280px;
+  height:9px;
+  overflow:hidden;
+  background:var(--line);
+  border-radius:20px;
+  margin:7px auto;
+}
+.loading-fill{
+  width:0%;
+  height:100%;
+  background:var(--tag);
+  border-radius:20px;
+  transition:width .2s ease;
+}
+.loading-detail{
+  color:var(--mut);
+  font-size:.8rem;
+  margin-top:8px;
+}
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
 
 /* MEDYA BÜYÜK GÖRÜNTÜLEME */
 .media-viewer{
@@ -947,6 +1007,45 @@ document.addEventListener("contextmenu", event => {
 });
 
 // ========================================
+// YÜKLEME EKRANI VE İLERLEME
+// ========================================
+
+function showPostLoading(done = 0, total = 1) {
+  const list = $("postList");
+
+  const percent = total > 0
+    ? Math.min(100, Math.round((done / total) * 100))
+    : 100;
+
+  list.innerHTML = `
+    <div class="post-loading">
+      <div class="loading-spinner"></div>
+      <div class="loading-title">Gönderiler hazırlanıyor</div>
+      <div class="muted">Görseller yükleniyor, lütfen bekle...</div>
+      <div class="loading-percent">${percent}%</div>
+      <div class="loading-track">
+        <div class="loading-fill" style="width:${percent}%"></div>
+      </div>
+      <div class="loading-detail">${done} / ${total} medya hazır</div>
+    </div>
+  `;
+}
+
+function updatePostLoading(done, total) {
+  const percent = total > 0
+    ? Math.min(100, Math.round((done / total) * 100))
+    : 100;
+
+  const number = $("postList").querySelector(".loading-percent");
+  const fill = $("postList").querySelector(".loading-fill");
+  const detail = $("postList").querySelector(".loading-detail");
+
+  if (number) number.textContent = percent + "%";
+  if (fill) fill.style.width = percent + "%";
+  if (detail) detail.textContent = done + " / " + total + " medya hazır";
+}
+
+// ========================================
 // EDGE FUNCTION İSTEKLERİ
 // ========================================
 
@@ -1246,7 +1345,7 @@ async function loadChat() {
       "created_at",
       new Date(Date.now() - 900000).toISOString()
     )
-    .order("id", { ascending: true })
+    .order("display_no", { ascending: true })
     .limit(200);
 
   if (error) {
@@ -1275,7 +1374,7 @@ async function loadChat() {
 
     const author = document.createElement("span");
     author.textContent =
-      Number(row.display_no) + ". SOHBET MESAJI · Anonim " + row.num;
+      "#" + row.display_no + " · Anonim " + row.num;
 
     const time = document.createElement("span");
     time.className = "bubbletime";
@@ -1352,6 +1451,175 @@ async function signedMedia(path) {
 }
 
 // ========================================
+// MEDYA YÜKLENMESİNİ BEKLE
+// ========================================
+
+function waitForImage(img, url) {
+  return new Promise(resolve => {
+    let finished = false;
+
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      resolve();
+    };
+
+    img.onload = done;
+    img.onerror = done;
+    img.src = url;
+
+    if (img.complete) {
+      done();
+    }
+  });
+}
+
+function waitForVideo(video, url) {
+  return new Promise(resolve => {
+    let finished = false;
+
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      resolve();
+    };
+
+    video.addEventListener("loadedmetadata", done, { once:true });
+    video.addEventListener("error", done, { once:true });
+
+    video.src = url;
+    video.load();
+
+    if (video.readyState >= 1) {
+      done();
+    }
+  });
+}
+
+// ========================================
+// GÖNDERİ KARTI OLUŞTUR
+// ========================================
+
+async function createPostCard(row, progress) {
+  const article = document.createElement("article");
+  article.className = "post";
+
+  const head = document.createElement("div");
+  head.className = "posthead";
+
+  const author = document.createElement("span");
+  author.className = "postauthor";
+  author.textContent =
+    "#" + row.display_no + " · Anonim " + row.num;
+
+  const report = document.createElement("button");
+  report.className = "report";
+  report.textContent = "Şikayet et";
+
+  report.onclick = async () => {
+    const approved = await askConfirm(
+      "Bu gönderiyi yöneticiye şikayet etmek istiyor musun?",
+      "Gönderiyi şikayet et"
+    );
+
+    if (!approved) return;
+
+    const result = await callData({
+      action: "report",
+      id: row.id
+    });
+
+    if (result) {
+      await notify("Şikayetin yöneticiye iletildi.", "Şikayet gönderildi");
+    }
+  };
+
+  head.append(author, report);
+
+  const body = document.createElement("div");
+  body.className = "postbody";
+  body.textContent = row.body;
+
+  article.append(head, body);
+
+  const mediaItems = Array.isArray(row.media) ? row.media : [];
+
+  if (mediaItems.length) {
+    const mediaBox = document.createElement("div");
+    mediaBox.className = "postmedia";
+
+    mediaBox.addEventListener("contextmenu", event => {
+      event.preventDefault();
+    });
+
+    mediaBox.addEventListener("dragstart", event => {
+      event.preventDefault();
+    });
+
+    const tasks = mediaItems.map(async item => {
+      const path = String(item?.path || "");
+      const url = await signedMedia(path);
+
+      if (!url) {
+        progress.done++;
+        updatePostLoading(progress.done, progress.total);
+        return;
+      }
+
+      const isVideo = /\.(mp4|webm)$/i.test(path);
+
+      if (isVideo) {
+        const video = document.createElement("video");
+        video.controls = false;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.addEventListener("click", () => {
+          openMediaViewer(url, true);
+        });
+
+        await waitForVideo(video, url);
+
+        mediaBox.append(video);
+      } else {
+        const img = document.createElement("img");
+        img.alt = "Gönderi görseli";
+        img.loading = "eager";
+        img.decoding = "async";
+        img.draggable = false;
+
+        img.addEventListener("click", () => {
+          openMediaViewer(url, false);
+        });
+
+        img.addEventListener("contextmenu", event => {
+          event.preventDefault();
+        });
+
+        await waitForImage(img, url);
+
+        mediaBox.append(img);
+      }
+
+      progress.done++;
+      updatePostLoading(progress.done, progress.total);
+    });
+
+    await Promise.all(tasks);
+
+    article.append(mediaBox);
+  }
+
+  const date = document.createElement("div");
+  date.className = "posttime";
+  date.textContent =
+    formatDate(row.created_at) + " · " + formatTime(row.created_at);
+
+  article.append(date);
+
+  return article;
+}
+
+// ========================================
 // GÖNDERİLERİ YÜKLE
 // ========================================
 
@@ -1362,7 +1630,7 @@ async function loadPosts() {
     .from("items")
     .select("id,num,body,media,created_at,display_no")
     .eq("kind", "post")
-    .order("id", { ascending: false })
+    .order("display_no", { ascending: false })
     .limit(100);
 
   if (error) {
@@ -1378,100 +1646,40 @@ async function loadPosts() {
     return;
   }
 
-  list.replaceChildren();
-
-  for (const row of rows) {
-    const article = document.createElement("article");
-    article.className = "post";
-
-    const head = document.createElement("div");
-    head.className = "posthead";
-
-    const author = document.createElement("span");
-    author.className = "postauthor";
-    author.textContent =
-      Number(row.display_no) + ". GÖNDERİ · Anonim " + row.num;
-
-    const report = document.createElement("button");
-    report.className = "report";
-    report.textContent = "Şikayet et";
-
-    report.onclick = async () => {
-      const approved = await askConfirm(
-        "Bu gönderiyi yöneticiye şikayet etmek istiyor musun?",
-        "Gönderiyi şikayet et"
-      );
-
-      if (!approved) return;
-
-      const result = await callData({
-        action: "report",
-        id: row.id
-      });
-
-      if (result) {
-        await notify("Şikayetin yöneticiye iletildi.", "Şikayet gönderildi");
-      }
-    };
-
-    head.append(author, report);
-
-    const body = document.createElement("div");
-    body.className = "postbody";
-    body.textContent = row.body;
-
-    const date = document.createElement("div");
-    date.className = "posttime";
-    date.textContent =
-      formatDate(row.created_at) + " · " + formatTime(row.created_at);
-
-    article.append(head, body);
-
+  const totalMedia = rows.reduce((sum, row) => {
     const media = Array.isArray(row.media) ? row.media : [];
+    return sum + media.length;
+  }, 0);
 
-    if (media.length) {
-      const mediaBox = document.createElement("div");
-      mediaBox.className = "postmedia";
+  if (totalMedia > 0) {
+    showPostLoading(0, totalMedia);
+  } else {
+    showPostLoading(0, 1);
+  }
 
-      for (const item of media) {
-        const url = await signedMedia(item?.path);
-        if (!url) continue;
+  const progress = {
+    done:0,
+    total:totalMedia
+  };
 
-        const path = String(item.path);
-        const isVideo = /\.(mp4|webm)$/i.test(path);
+  const fragment = document.createDocumentFragment();
 
-        if (isVideo) {
-          const video = document.createElement("video");
-          video.controls = true;
-          video.preload = "metadata";
-          video.playsInline = true;
-          video.src = url;
+  try {
+    const cards = await Promise.all(
+      rows.map(row => createPostCard(row, progress))
+    );
 
-          video.addEventListener("click", () => {
-            openMediaViewer(url, true);
-          });
+    cards.forEach(card => fragment.append(card));
 
-          mediaBox.append(video);
-        } else {
-          const img = document.createElement("img");
-          img.src = url;
-          img.alt = "Gönderi görseli";
-          img.loading = "lazy";
-          img.draggable = false;
-
-          img.addEventListener("click", () => {
-            openMediaViewer(url, false);
-          });
-
-          mediaBox.append(img);
-        }
-      }
-
-      article.append(mediaBox);
+    if (totalMedia === 0) {
+      updatePostLoading(1, 1);
     }
 
-    article.append(date);
-    list.append(article);
+    list.replaceChildren(fragment);
+
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = '<div class="empty">Gönderiler hazırlanırken bir sorun oluştu. Tekrar deneyebilirsin.</div>';
   }
 }
 
