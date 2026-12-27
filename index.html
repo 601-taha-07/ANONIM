@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d18">
+  <meta name="theme-color" content="#f5f4fc">
   <meta name="description" content="ANONİM — anonim sohbet ve paylaşım platformu.">
   <title>ANONİM — Anonymous Social</title>
 
@@ -720,6 +719,33 @@
     .report-form h2 { margin: 0 0 8px; font: 800 19px Manrope, sans-serif; }
     .report-form > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
+    /* Mesaj / gönderi ID ve şikâyet türü seçimi */
+    .item-id { color: #b4a5ff; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+    .post-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .post-meta span.item-id { margin: 0; color: #b4a5ff; }
+    .report-types { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+    .report-type {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      padding: 14px 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      background: #0e1220;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color .18s ease, background .18s ease;
+    }
+    .report-type b { font-size: 19px; color: #b4a5ff; }
+    .report-type.active {
+      color: white;
+      border-color: var(--purple);
+      background: rgba(139,112,255,.16);
+      box-shadow: 0 0 0 3px rgba(139,112,255,.1);
+    }
+
     /* Açılır pencereler */
     .modal-backdrop {
       position: fixed;
@@ -911,6 +937,178 @@
       }
     }
   </style>
+
+  <!-- YUMUŞAK AÇIK TEMA: üstteki stilleri geçersiz kılar -->
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f4fc; --surface: #ffffff; --surface-2: #f3f1fd; --surface-3: #e9e5fb;
+      --border: #e7e4f5; --text: #2b2a45; --muted: #77759a;
+      --purple: #7b68e8; --purple-2: #6652d6;
+      --green: #35bd8a; --red: #dc4f6b; --yellow: #d99a2b;
+      --radius: 22px; --shadow: 0 18px 50px rgba(91,75,170,.13);
+      --soft: 0 6px 24px rgba(91,75,170,.08);
+      --grad: linear-gradient(135deg, #9584f2, #7461e2);
+      --card: #ffffff; --field: #f9f8fe; --header: rgba(245,244,252,.92);
+      --chat: linear-gradient(#fbfaff, #f7f6fd);
+    }
+    html { background: var(--bg); }
+    body {
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(176,160,255,.28), transparent 42%),
+        radial-gradient(ellipse at 100% 20%, rgba(160,205,255,.25), transparent 40%),
+        radial-gradient(ellipse at 50% 100%, rgba(255,196,214,.22), transparent 45%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    .ic { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .eyebrow, .text-link, .item-id, .post-meta span.item-id { color: var(--purple-2); }
+    .home-logo, .home-title, .brand-mark { color: #fff; }
+    .home-title { color: var(--text); }
+    .brand-mark, .home-logo { background: var(--grad); }
+
+    .btn, .icon-btn, .send-btn, .nav-btn { transition: all .2s ease; }
+    .btn { min-height: 48px; border-radius: 15px; }
+    .btn-primary, .btn-primary:hover { background: var(--grad); box-shadow: 0 8px 20px rgba(116,97,226,.26); }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-secondary { background: var(--card); box-shadow: var(--soft); }
+    .btn-danger { color: var(--red); }
+    .icon-btn { background: var(--card); border-radius: 14px; box-shadow: var(--soft); }
+    .icon-btn:hover { color: var(--purple-2); background: var(--surface-2); }
+
+    .auth-shell, .panel, .dialog, .loading-box {
+      background: var(--card); box-shadow: var(--shadow);
+    }
+    .panel { box-shadow: var(--soft); }
+    .field label { color: var(--text); }
+    .input, .textarea, .select, .chat-compose textarea {
+      color: var(--text); background: var(--field); border-color: var(--border); border-radius: 15px;
+    }
+    .input::placeholder, .textarea::placeholder, .chat-compose textarea::placeholder,
+    .composer textarea::placeholder { color: #9b99b8; }
+    .step-indicator span { background: var(--surface-3); }
+    .step-indicator span.active { background: var(--purple); }
+    .terms-content { color: var(--muted); }
+    .terms-content h3 { color: var(--text); }
+    .telegram-card { background: var(--surface-2); border-color: var(--border); }
+
+    .app-shell { max-width: 1040px; }
+    .app-header { background: transparent; backdrop-filter: none; border: 0; padding: 14px 0; }
+    .app-header::before {
+      content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw;
+      transform: translateX(-50%); background: var(--header);
+      border-bottom: 1px solid var(--border);
+    }
+    .user-chip { height: 42px; padding: 0 5px; border-radius: 14px; background: var(--card); box-shadow: var(--soft); }
+    .app-shell:has(#settingsView.active) #settingsOpen { color: #fff; background: var(--grad); }
+    .side-nav { background: var(--card); box-shadow: var(--soft); border-radius: var(--radius); }
+    .nav-label { color: var(--muted); }
+    .nav-symbol { display: grid; place-items: center; width: 22px; }
+    .nav-btn:hover { color: var(--purple-2); background: var(--surface-2); }
+    .nav-btn.active { color: var(--purple-2); background: var(--surface-3); border-color: transparent; }
+    .page-heading { align-items: center; padding: 0 4px; }
+
+    .avatar, .message-avatar, .message-row.own .message-avatar, .composer-top .avatar {
+      color: #fff; background: var(--grad); font-size: 12px; font-weight: 800; border-radius: 50%;
+    }
+    .avatar { width: 34px; height: 34px; }
+    .composer-top .avatar, .post-header .avatar { width: 42px; height: 42px; flex: 0 0 42px; font-size: 13px; }
+    .message-avatar { width: 36px; height: 36px; flex: 0 0 36px; font-size: 11px; }
+
+    .chat-toolbar { padding: 16px 18px; }
+    .chat-list { background: var(--chat); gap: 14px; }
+    .message-bubble {
+      color: var(--text); background: var(--card); border-color: var(--border);
+      border-radius: 18px 18px 18px 6px; box-shadow: 0 3px 12px rgba(91,75,170,.06); font-size: 14px;
+    }
+    .message-row.own .message-bubble {
+      color: #fff; background: var(--grad); border-color: transparent; border-radius: 18px 18px 6px 18px;
+    }
+    .message-actions { gap: 4px; }
+    .message-row.own .message-actions { justify-content: flex-end; }
+    .mini-action { color: var(--muted); border-radius: 8px; padding: 4px 8px; font-size: 11px; }
+    .mini-action:hover { color: var(--purple-2); background: var(--surface-2); }
+    .mini-action[data-action^="delete"]:hover { color: var(--red); background: rgba(220,79,107,.12); }
+    .chat-compose { background: var(--card); align-items: center; }
+    .send-btn { display: grid; place-items: center; width: 48px; height: 48px; flex-basis: 48px;
+      border-radius: 50%; background: var(--grad); box-shadow: 0 8px 18px rgba(116,97,226,.28); }
+
+    .composer, .post-card, .settings-card, .report-form { padding: 20px; }
+    .composer textarea, .post-body { color: var(--text); font-size: 14px; }
+    .media-pick { color: var(--purple-2); background: var(--surface-2); border-radius: 12px; min-height: 40px; }
+    .preview-item, .post-media-item { background: var(--surface-2); }
+    .post-list, .settings-grid { gap: 16px; }
+    .settings-menu button { color: var(--text); background: var(--field); border-radius: 14px; min-height: 50px; }
+    .settings-menu button:hover { background: var(--surface-3); }
+    #out { color: var(--red) !important; }
+
+    .report-types { gap: 10px; }
+    .report-type { background: var(--field); border-radius: 16px; min-height: 80px; align-content: center; }
+    .report-type .ic { width: 23px; height: 23px; color: var(--purple); }
+    .report-type.active { color: var(--purple-2); background: var(--surface-3); }
+
+    .toast { background: var(--card); }
+    .modal-backdrop, .loading-overlay { background: rgba(55,45,100,.28); }
+    .spinner { border-color: var(--surface-3); border-top-color: var(--purple); }
+    .media-viewer-close { color: #fff; }
+
+    @media (max-width: 760px) {
+      .app-shell { padding: 0 14px calc(100px + env(safe-area-inset-bottom)); }
+      .side-nav {
+        position: fixed; top: auto; left: 14px; right: 14px; margin: 0;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 7px;
+        box-shadow: 0 10px 35px rgba(91,75,170,.2);
+      }
+      .nav-btn { width: 100%; min-width: 0; min-height: 54px; flex-direction: column;
+        gap: 3px; padding: 0; font-size: 11px; border-radius: 16px; }
+      .chat-list { height: calc(100dvh - 390px); min-height: 280px; }
+      .composer, .post-card, .settings-card, .report-form { padding: 16px; }
+    }
+
+    /* Koyu tema */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121222; --surface: #1b1b30; --surface-2: #23233c; --surface-3: #2f2d50;
+      --border: #302f4c; --text: #eeedf8; --muted: #a09ebf;
+      --purple: #9b89f5; --purple-2: #bcaeff; --red: #ff8198;
+      --card: #1b1b30; --field: #202037; --header: rgba(18,18,34,.92);
+      --chat: linear-gradient(#171729, #151526);
+      --shadow: 0 18px 50px rgba(0,0,0,.35); --soft: 0 6px 24px rgba(0,0,0,.22);
+    }
+
+    .phone-step { margin-top: 14px; animation: soft-in .45s cubic-bezier(.22,1,.36,1); }
+
+    /* Tema anahtarı */
+    .theme-switch { display: flex; align-items: center; justify-content: space-between; width: 100%;
+      min-height: 54px; padding: 0 14px; border: 1px solid var(--border); border-radius: 16px;
+      color: var(--text); background: var(--field); cursor: pointer; font-size: 13px; font-weight: 700; }
+    .switch-track { width: 48px; height: 28px; padding: 3px; border-radius: 20px;
+      background: var(--surface-3); transition: background .4s ease; }
+    .switch-track i { display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+      box-shadow: 0 2px 6px rgba(40,30,90,.25); transition: transform .45s cubic-bezier(.22,1,.36,1); }
+    .theme-switch[aria-checked="true"] .switch-track { background: var(--grad); }
+    .theme-switch[aria-checked="true"] .switch-track i { transform: translateX(20px); }
+
+    /* Yumuşak hareketler */
+    button, .media-pick { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .btn, .icon-btn, .send-btn, .nav-btn, .mini-action, .report-type, .media-pick,
+    .back-btn, .settings-menu button {
+      transition: transform .35s cubic-bezier(.22,1,.36,1), background-color .35s ease,
+        color .35s ease, border-color .35s ease, filter .35s ease;
+    }
+    .btn:active, .icon-btn:active, .send-btn:active, .nav-btn:active, .mini-action:active,
+    .report-type:active, .media-pick:active, .settings-menu button:active { transform: scale(.96); }
+    .page-view.active, .screen.active > div { animation: soft-in .45s cubic-bezier(.22,1,.36,1); }
+    @keyframes soft-in { from { opacity: 0; transform: translateY(8px); } }
+  </style>
+  <script>
+    // Tema sayfa çizilmeden uygulanır; kayıt yoksa açık tema.
+    try {
+      if (localStorage.getItem("anonim-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch (_) {}
+  </script>
 </head>
 
 <body>
@@ -1112,9 +1310,9 @@
         <div class="header-right">
           <div class="user-chip">
             <span class="avatar" id="headerAvatar">A</span>
-            <span id="headerNumber">---</span>
+            <span id="headerNumber" class="hidden">---</span>
           </div>
-          <button type="button" class="icon-btn" id="settingsOpen" aria-label="Ayarları aç" title="Ayarlar">⚙</button>
+          <button type="button" class="icon-btn" id="settingsOpen" aria-label="Ayarları aç" title="Ayarlar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/></svg></button>
         </div>
       </header>
 
@@ -1122,16 +1320,13 @@
         <aside class="side-nav" aria-label="Ana menü">
           <div class="nav-label">Menü</div>
           <button type="button" class="nav-btn active" data-view="chatView">
-            <span class="nav-symbol">◉</span> Sohbet
+            <span class="nav-symbol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5Z"/></svg></span> Sohbet
           </button>
           <button type="button" class="nav-btn" data-view="postView">
-            <span class="nav-symbol">▤</span> Gönderiler
-          </button>
-          <button type="button" class="nav-btn" data-view="settingsView">
-            <span class="nav-symbol">⚙</span> Ayarlar
+            <span class="nav-symbol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/></svg></span> Gönderiler
           </button>
           <button type="button" class="nav-btn" data-view="reportsView">
-            <span class="nav-symbol">⚑</span> Şikâyet
+            <span class="nav-symbol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0"/></svg></span> Şikâyet
           </button>
         </aside>
 
@@ -1143,7 +1338,6 @@
                 <h1>Genel sohbet</h1>
                 <p>Anonim toplulukla anlık olarak iletişim kur.</p>
               </div>
-              <button type="button" class="icon-btn" id="chatRefresh" title="Mesajları yenile" aria-label="Mesajları yenile">↻</button>
             </div>
             <div class="panel chat-panel">
               <div class="chat-toolbar">
@@ -1159,7 +1353,7 @@
               <form class="chat-compose" id="chatForm">
                 <textarea id="chatText" rows="1" maxlength="2000"
                   placeholder="Bir mesaj yaz... (Enter gönderir)" aria-label="Mesaj yaz"></textarea>
-                <button type="submit" class="send-btn" id="chatSend" aria-label="Mesaj gönder">➤</button>
+                <button type="submit" class="send-btn" id="chatSend" aria-label="Mesaj gönder"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg></button>
               </form>
             </div>
             <p class="small muted" style="text-align:center;margin:11px 0 0">Enter ile gönder · Shift + Enter ile yeni satır</p>
@@ -1172,7 +1366,6 @@
                 <h1>Topluluk akışı</h1>
                 <p>Düşüncelerini, fotoğraflarını ve videolarını paylaş.</p>
               </div>
-              <button type="button" class="icon-btn" id="postRefresh" title="Gönderileri yenile" aria-label="Gönderileri yenile">↻</button>
             </div>
 
             <div class="panel composer">
@@ -1218,6 +1411,14 @@
               </div>
 
               <div class="panel settings-card">
+                <h3>Görünüm</h3>
+                <p>Açık veya koyu temayı seç.</p>
+                <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false">
+                  Koyu tema <span class="switch-track"><i></i></span>
+                </button>
+              </div>
+
+              <div class="panel settings-card">
                 <h3>Anonim numarasını değiştir</h3>
                 <p>Anonim numaranı 30 günde bir değiştirebilirsin. Telefon numaran bu işlemden etkilenmez.</p>
                 <div class="field">
@@ -1227,6 +1428,41 @@
                 </div>
                 <div class="form-note" id="changeStatus">Sonraki değişiklik tarihi burada gösterilir.</div>
                 <button type="button" class="btn btn-primary btn-full" id="changeNum" style="margin-top:14px">Numaramı değiştir</button>
+              </div>
+
+              <div class="panel settings-card">
+                <h3>Telefon numarasını değiştir</h3>
+                <p>Telefon numaranı 30 günde bir değiştirebilirsin.</p>
+                <div class="form-note" id="phoneStatus">Sonraki değişiklik tarihi burada gösterilir.</div>
+                <button type="button" class="btn btn-primary btn-full" id="phoneStart" style="margin-top:14px">Telefon numaramı değiştir</button>
+
+                <div class="phone-step hidden" id="phoneStep1">
+                  <div class="field">
+                    <label for="newPhone">Yeni telefon numarası</label>
+                    <input class="input" id="newPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX">
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" id="phoneNext">Devam et</button>
+                </div>
+
+                <div class="phone-step hidden" id="phoneStep2">
+                  <div class="field">
+                    <label for="phonePassword">Hesap şifren</label>
+                    <input class="input" id="phonePassword" type="password" autocomplete="current-password" placeholder="Şifreni gir">
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" id="phoneVerify">Devam et</button>
+                </div>
+
+                <div class="phone-step hidden" id="phoneStep3">
+                  <div class="form-note">Yeni numaranın kayıtlı olduğu Telegram hesabından botu aç, <strong>Başlat</strong>'a bas ve <strong>Numaramı paylaş</strong> butonunu kullan. Gelen kodu aşağıya yaz.</div>
+                  <button type="button" class="btn btn-secondary btn-full" id="phoneBot" style="margin:12px 0">Telegram botunu aç</button>
+                  <div class="field">
+                    <label for="phoneCode">Onay kodu</label>
+                    <input class="input" id="phoneCode" type="text" maxlength="10" autocapitalize="characters" autocomplete="one-time-code" placeholder="10 karakterli kod">
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" id="phoneConfirm">Numarayı güncelle</button>
+                </div>
+
+                <button type="button" class="btn btn-ghost btn-full hidden" id="phoneCancel" style="margin-top:9px">Vazgeç</button>
               </div>
 
               <div class="panel settings-card">
@@ -1254,8 +1490,13 @@
               <h2>Yeni şikâyet</h2>
               <p>Şikâyetin yetkili moderasyon ekibine iletilir. Lütfen doğru ve açıklayıcı bilgi ver.</p>
               <div class="field">
-                <label for="reportType">Şikâyet türü</label>
-                <select class="select" id="reportType" required>
+                <label>Şikâyet türü</label>
+                <div class="report-types" role="group" aria-label="Şikâyet türü">
+                  <button type="button" class="report-type" data-report-type="message" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5Z"/></svg>Mesaj</button>
+                  <button type="button" class="report-type" data-report-type="post" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/></svg>Gönderi</button>
+                  <button type="button" class="report-type" data-report-type="user" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>Kullanıcı</button>
+                </div>
+                <select class="hidden" id="reportType">
                   <option value="">Bir tür seç</option>
                   <option value="message">Sohbet mesajı</option>
                   <option value="post">Gönderi</option>
@@ -1263,7 +1504,7 @@
                 </select>
               </div>
               <div class="field">
-                <label for="reportTarget">İçerik veya kullanıcı ID / anonim numara</label>
+                <label for="reportTarget" id="reportTargetLabel">İçerik ID / anonim numara</label>
                 <input class="input" id="reportTarget" maxlength="120" placeholder="İlgili ID veya anonim numara" required>
               </div>
               <div class="field">
@@ -1562,6 +1803,7 @@
     });
 
     state.currentView = viewId;
+    if (viewId !== "settingsView") state.lastView = viewId;
 
     if (viewId === "chatView" && !state.chatLoaded) loadChat();
     if (viewId === "postView" && !state.postsLoaded) loadPosts();
@@ -1583,9 +1825,12 @@
       notify("Ayarları görüntülemek için giriş yapmalısın.", "warning");
       return;
     }
+    if (state.currentScreen === "app" && state.currentView === "settingsView") {
+      activateTab(state.lastView || "chatView");
+      return;
+    }
     showScreen("app");
     activateTab("settingsView");
-    loadMyProfile();
   }
 
   /* -------------------- SUPABASE İŞLEMLERİ -------------------- */
@@ -1629,13 +1874,14 @@
 
       setText("currentNum", number);
       setText("headerNumber", number);
-      setText("headerAvatar", String(number).slice(-1) || "A");
-      setText("postComposerAvatar", String(number).slice(-1) || "A");
+      setText("headerAvatar", String(number));
+      setText("postComposerAvatar", String(number));
       setText("accountCreated", formatDate(profile.created_at, false));
       setText("accountStatus", profile.banned ? "Kısıtlı" : "Aktif");
       setText("sessionStatus", "Aktif");
 
       updateNextChangeDate(profile.last_num_change);
+      updatePhoneStatus(profile);
       return profile;
     } catch (error) {
       console.error("Profil yükleme hatası:", error);
@@ -1696,6 +1942,7 @@
       state.postsLoaded = false;
 
       clearMediaPreviews();
+      setPhoneStep(0);
       setText("headerNumber", "---");
       showScreen("home");
       notify("Oturum güvenli şekilde kapatıldı.", "success");
@@ -1872,11 +2119,18 @@
 
   /* -------------------- SOHBET -------------------- */
 
+  // items tablosunda sahiplik, kişinin anonim numarası (num) ile belirlenir.
+  function isOwnItem(item) {
+    const mine = state.profile?.num;
+    return mine != null && String(item.num) === String(mine);
+  }
+
   async function loadChat() {
     if (!state.session) return;
 
     const list = $("chatList");
     if (!list) return;
+    if (!state.profile) await loadMyProfile();
 
     try {
       const { data, error } = await requireSupabase()
@@ -1911,18 +2165,18 @@
     const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 100;
 
     list.innerHTML = messages.map(message => {
-      const own = message.user_id === state.user?.id;
-      const number = message.display_no ?? message.num ?? "???";
+      const own = isOwnItem(message);
+      const number = message.num ?? "???";
       const time = formatTime(message.created_at);
       const body = escapeHTML(message.body || "");
 
       return `
         <article class="message-row ${own ? "own" : ""}" data-message-id="${escapeHTML(message.id)}">
-          <div class="message-avatar">${escapeHTML(String(number).slice(-1))}</div>
+          <div class="message-avatar">${escapeHTML(number)}</div>
           <div class="message-content">
             <div class="message-meta">
-              <strong>${escapeHTML(number)}</strong>
               <span>${escapeHTML(time)}</span>
+              <span class="item-id">#${escapeHTML(message.id)}</span>
             </div>
             <div class="message-bubble">${body}</div>
             <div class="message-actions">
@@ -1969,13 +2223,15 @@
       });
 
       textarea.value = "";
+      // Dokunmatik cihazda gönderimden sonra klavye kapalı kalır.
+      if (window.matchMedia("(pointer: coarse)").matches) textarea.blur();
       await loadChat();
     } catch (error) {
       console.error("Mesaj gönderme hatası:", error);
       notify(getErrorMessage(error), "error");
     } finally {
       if (button) button.disabled = false;
-      textarea?.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) textarea?.focus();
     }
   }
 
@@ -2005,6 +2261,7 @@
 
   async function loadPosts() {
     if (!state.session) return;
+    if (!state.profile) await loadMyProfile();
 
     try {
       const { data, error } = await requireSupabase()
@@ -2091,22 +2348,24 @@
     }
 
     list.innerHTML = posts.map(post => {
-      const own = post.user_id === state.user?.id;
-      const number = post.display_no ?? post.num ?? "???";
+      const own = isOwnItem(post);
+      const number = post.num ?? "???";
       const media = parseMedia(post.media);
       const body = escapeHTML(post.body || "");
 
       return `
         <article class="panel post-card" data-post-id="${escapeHTML(post.id)}">
           <div class="post-header">
-            <span class="avatar">${escapeHTML(String(number).slice(-1))}</span>
+            <span class="avatar">${escapeHTML(number)}</span>
             <div class="post-author">
-              <strong>Anonim ${escapeHTML(number)}</strong>
-              <span>${escapeHTML(formatDate(post.created_at))}</span>
+              <div class="post-meta">
+                <strong>${escapeHTML(formatDate(post.created_at))}</strong>
+                <span class="item-id">#${escapeHTML(post.id)}</span>
+              </div>
             </div>
             <button type="button" class="icon-btn"
               data-action="report-post" data-id="${escapeHTML(post.id)}"
-              data-number="${escapeHTML(number)}" title="Gönderiyi şikâyet et">⚑</button>
+              data-number="${escapeHTML(number)}" title="Gönderiyi şikâyet et"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0"/></svg></button>
           </div>
           ${body ? `<div class="post-body">${body}</div>` : ""}
           ${renderPostMedia(media, post.id)}
@@ -2337,12 +2596,37 @@
 
   /* -------------------- ŞİKÂYET SİSTEMİ -------------------- */
 
+function syncReportType() {
+  const type = getValue("reportType");
+
+  $$("[data-report-type]").forEach(button => {
+    const selected = button.dataset.reportType === type;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  const texts = {
+    message: ["Mesaj ID", "Mesajın üstündeki #ID"],
+    post: ["Gönderi ID", "Gönderinin üstündeki #ID"],
+    user: ["Anonim numara", "Örn. 601"]
+  };
+  const [label, placeholder] = texts[type] || ["İçerik ID / anonim numara", "Önce şikâyet türünü seç"];
+  setText("reportTargetLabel", label);
+
+  const input = $("reportTarget");
+  if (!input) return;
+  input.placeholder = placeholder;
+  input.inputMode = type === "user" ? "numeric" : "text";
+  input.maxLength = type === "user" ? 3 : 120;
+}
+
 function openReport(type, target, number = "") {
   showScreen("app");
   activateTab("reportsView");
 
   if ($("reportType")) $("reportType").value = type || "";
   if ($("reportTarget")) $("reportTarget").value = target || "";
+  syncReportType();
 
   if (number && $("reportReason")) {
     $("reportReason").placeholder = `Anonim ${number} hakkında açıklamanı yaz...`;
@@ -2358,11 +2642,16 @@ async function reportItem() {
   }
 
   const type = getValue("reportType");
-  const target = getValue("reportTarget");
+  const target = getValue("reportTarget").replace(/^#/, "");
   const reason = getValue("reportReason");
 
   if (!type || !target || !reason) {
     notify("Lütfen tüm şikâyet alanlarını doldur.", "warning");
+    return;
+  }
+
+  if (type === "user" && !isValidNumber(target)) {
+    notify("Kullanıcı şikâyeti için 100–999 arasında anonim numara yaz.", "warning");
     return;
   }
 
@@ -2382,6 +2671,7 @@ async function reportItem() {
     });
 
     $("reportForm")?.reset();
+    syncReportType();
     notify("Şikâyetin moderasyon ekibine iletildi.", "success");
     activateTab("chatView");
   } catch (error) {
@@ -2455,6 +2745,7 @@ async function reportItem() {
         });
 
         await loadMyProfile();
+        await Promise.all([loadChat(), loadPosts()]);
       });
 
       $("newNum").value = "";
@@ -2464,6 +2755,92 @@ async function reportItem() {
     } finally {
       setButtonBusy(button, false);
     }
+  }
+
+  /* -------------------- TELEFON NUMARASI DEĞİŞTİRME -------------------- */
+
+  function setPhoneStep(step) {
+    [1, 2, 3].forEach(n => $(`phoneStep${n}`)?.classList.toggle("hidden", n !== step));
+    $("phoneStart")?.classList.toggle("hidden", step !== 0);
+    $("phoneCancel")?.classList.toggle("hidden", step === 0);
+    if (step === 0) {
+      ["newPhone", "phonePassword", "phoneCode"].forEach(id => { if ($(id)) $(id).value = ""; });
+    }
+  }
+
+  function updatePhoneStatus(profile) {
+    const next = profile.last_phone_change
+      ? new Date(new Date(profile.last_phone_change).getTime() + 30 * 24 * 60 * 60 * 1000)
+      : null;
+    const locked = next && Date.now() < next.getTime();
+
+    setText("phoneStatus", locked
+      ? `Sonraki değişiklik tarihi: ${formatDate(next, false)}`
+      : "Telefon numaranı şu anda değiştirebilirsin.");
+    if ($("phoneStart")) $("phoneStart").disabled = Boolean(locked);
+
+    // Telegram'a geçip dönünce sayfa yenilense bile kod adımı korunur.
+    if (profile.phone_pending) setPhoneStep(3);
+  }
+
+  async function phoneRequest(buttonId, payload, onSuccess) {
+    const button = $(buttonId);
+    setButtonBusy(button, true, "Kontrol ediliyor...");
+    try {
+      await callFunction(payload);
+      await onSuccess();
+    } catch (error) {
+      notify(getErrorMessage(error), "error", 5500);
+    } finally {
+      setButtonBusy(button, false);
+    }
+  }
+
+  function bindPhoneEvents() {
+    const validPhone = () => /^(90|0)?5\d{9}$/.test(getValue("newPhone").replace(/\D/g, ""));
+
+    $("phoneStart")?.addEventListener("click", () => setPhoneStep(1));
+    $("phoneCancel")?.addEventListener("click", () => setPhoneStep(0));
+    $("phoneBot")?.addEventListener("click", () => {
+      window.open(CONFIG.TELEGRAM_BOT_URL, "_blank", "noopener,noreferrer");
+    });
+
+    $("phoneNext")?.addEventListener("click", () => {
+      if (!validPhone()) {
+        notify("Geçerli bir cep telefonu numarası gir (05XX XXX XX XX).", "warning");
+        return;
+      }
+      setPhoneStep(2);
+    });
+
+    $("phoneVerify")?.addEventListener("click", () => {
+      const password = $("phonePassword")?.value || "";
+      if (!password) {
+        notify("Lütfen şifreni gir.", "warning");
+        return;
+      }
+      phoneRequest(
+        "phoneVerify",
+        { action: "phone_change_start", new_phone: getValue("newPhone"), password },
+        () => {
+          $("phonePassword").value = "";
+          setPhoneStep(3);
+        }
+      );
+    });
+
+    $("phoneConfirm")?.addEventListener("click", () => {
+      const code = normalizeCode(getValue("phoneCode"));
+      if (!/^[A-F0-9]{10}$/.test(code)) {
+        notify("10 karakterli onay kodunu gir.", "warning");
+        return;
+      }
+      phoneRequest("phoneConfirm", { action: "phone_change_confirm", code }, async () => {
+        setPhoneStep(0);
+        notify("Telefon numaran başarıyla değiştirildi.", "success");
+        await loadMyProfile();
+      });
+    });
   }
 
   /* -------------------- SUPABASE REALTIME -------------------- */
@@ -2491,11 +2868,15 @@ async function reportItem() {
         },
         (payload) => {
           const record = payload.new || payload.old || {};
-          if (record.kind === "chat" && state.currentView === "chatView") {
-            loadChat();
+          // Silme olaylarında "kind" gelmeyebilir; o durumda iki liste de yenilenir.
+          const affects = kind => !record.kind || record.kind === kind;
+          if (affects("chat")) {
+            if (state.currentView === "chatView") loadChat();
+            else state.chatLoaded = false;
           }
-          if (record.kind === "post" && state.currentView === "postView") {
-            loadPosts();
+          if (affects("post")) {
+            if (state.currentView === "postView") loadPosts();
+            else state.postsLoaded = false;
           }
         }
       )
@@ -2508,7 +2889,37 @@ async function reportItem() {
 
   /* -------------------- OLAY BAĞLANTILARI -------------------- */
 
+  function applyTheme(dark) {
+    if (dark) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    $("themeToggle")?.setAttribute("aria-checked", String(dark));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121222" : "#f5f4fc");
+    try { localStorage.setItem("anonim-theme", dark ? "dark" : "light"); } catch (_) {}
+  }
+
+  function bindSoftPress() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button, .media-pick");
+      if (!button || calm.matches || !button.animate) return;
+      button.animate(
+        [
+          { boxShadow: "0 0 0 0 rgba(139,120,240,.32)" },
+          { boxShadow: "0 0 0 9px rgba(139,120,240,0)" }
+        ],
+        { duration: 600, easing: "cubic-bezier(.22,1,.36,1)" }
+      );
+    }, true);
+  }
+
   function bindEvents() {
+    applyTheme(document.documentElement.dataset.theme === "dark");
+    $("themeToggle")?.addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme !== "dark");
+    });
+    bindSoftPress();
+    bindPhoneEvents();
+
     // Ana ekran
     $("goSignin")?.addEventListener("click", () => showScreen("signin"));
     $("goSignup")?.addEventListener("click", () => {
@@ -2598,10 +3009,8 @@ async function reportItem() {
         sendChatMessage();
       }
     });
-    $("chatRefresh")?.addEventListener("click", loadChat);
 
     // Gönderiler
-    $("postRefresh")?.addEventListener("click", loadPosts);
     $("postSend")?.addEventListener("click", createPost);
     $("mediaFiles")?.addEventListener("change", handleMediaSelection);
 
@@ -2616,6 +3025,19 @@ async function reportItem() {
     $("reportForm")?.addEventListener("submit", event => {
       event.preventDefault();
       reportItem();
+    });
+
+    $$("[data-report-type]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (getValue("reportType") === button.dataset.reportType) return;
+        $("reportType").value = button.dataset.reportType;
+        $("reportTarget").value = "";
+        syncReportType();
+      });
+    });
+    $("reportTarget")?.addEventListener("input", event => {
+      if (getValue("reportType") !== "user") return;
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 3);
     });
 
     // Medya görüntüleyici
