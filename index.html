@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -1262,7 +1263,7 @@
                 </select>
               </div>
               <div class="field">
-                <label for="reportTarget" id="reportTargetLabel">İçerik veya kullanıcı ID / anonim numara</label>
+                <label for="reportTarget">İçerik veya kullanıcı ID / anonim numara</label>
                 <input class="input" id="reportTarget" maxlength="120" placeholder="İlgili ID veya anonim numara" required>
               </div>
               <div class="field">
@@ -1308,9 +1309,16 @@
     </div>
   </div>
 
+  <!-- 2. BÖLÜMÜ TAM OLARAK BU SATIRIN ALTINA YAPIŞTIR -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+
+/* =========================================================
+   ANONİM — UYGULAMA MOTORU
+   HTML bölümündeki ID'lerle eşleştirilmiştir.
+   ========================================================= */
 
 (() => {
   const CONFIG = {
@@ -1350,6 +1358,8 @@
     authReady: false,
     changingView: false
   };
+
+  /* -------------------- GENEL ARAÇLAR -------------------- */
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -1512,6 +1522,8 @@
     }
   }
 
+  /* -------------------- EKRAN YÖNETİMİ -------------------- */
+
   function showScreen(screenId) {
     const target = $(screenId);
     if (!target) {
@@ -1519,7 +1531,7 @@
       return;
     }
 
-    \[ (".screen").forEach(screen => screen.classList.remove("active"));
+    $$(".screen").forEach(screen => screen.classList.remove("active"));
     target.classList.add("active");
     state.currentScreen = screenId;
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -1540,10 +1552,12 @@
 
   function activateTab(viewId) {
     const allowed = ["chatView", "postView", "settingsView", "reportsView"];
-    if (!allowed.includes(viewId)) return; \](".page-view").forEach(view => view.classList.remove("active"));
+    if (!allowed.includes(viewId)) return;
+
+    $$(".page-view").forEach(view => view.classList.remove("active"));
     $(viewId)?.classList.add("active");
 
-    \[ ("[data-view]").forEach(button => {
+    $$("[data-view]").forEach(button => {
       button.classList.toggle("active", button.dataset.view === viewId);
     });
 
@@ -1573,6 +1587,8 @@
     activateTab("settingsView");
     loadMyProfile();
   }
+
+  /* -------------------- SUPABASE İŞLEMLERİ -------------------- */
 
   async function callFunction(payload) {
     const db = requireSupabase();
@@ -1613,8 +1629,8 @@
 
       setText("currentNum", number);
       setText("headerNumber", number);
-      setText("headerAvatar", number);
-      setText("postComposerAvatar", number);
+      setText("headerAvatar", String(number).slice(-1) || "A");
+      setText("postComposerAvatar", String(number).slice(-1) || "A");
       setText("accountCreated", formatDate(profile.created_at, false));
       setText("accountStatus", profile.banned ? "Kısıtlı" : "Aktif");
       setText("sessionStatus", "Aktif");
@@ -1685,6 +1701,8 @@
       notify("Oturum güvenli şekilde kapatıldı.", "success");
     });
   }
+
+  /* -------------------- GİRİŞ VE KAYIT -------------------- */
 
   async function loginAccount() {
     if (!$("ok2")?.checked) {
@@ -1784,6 +1802,11 @@
           password
         });
 
+        /*
+          register işlemi hesabı Edge Function üzerinden oluşturur.
+          Ardından kullanıcı kendi belirlediği anonim numara ve şifreyle
+          Supabase Auth oturumu açar.
+        */
         const { data, error } = await requireSupabase().auth.signInWithPassword({
           email: authEmail(number),
           password
@@ -1822,6 +1845,8 @@
     notify("Telegram botu açıldı. Telefon numaranı bot üzerinden paylaş.", "info");
   }
 
+  /* -------------------- ONAY PENCERESİ -------------------- */
+
   function askConfirm(title, message, confirmText = "Onayla") {
     const overlay = $("dialogOverlay");
     if (!overlay) return Promise.resolve(false);
@@ -1844,6 +1869,8 @@
       state.dialogResolve = null;
     }
   }
+
+  /* -------------------- SOHBET -------------------- */
 
   async function loadChat() {
     if (!state.session) return;
@@ -1888,20 +1915,19 @@
       const number = message.display_no ?? message.num ?? "???";
       const time = formatTime(message.created_at);
       const body = escapeHTML(message.body || "");
-      const msgId = message.id || "";
 
       return `
-        <article class="message-row \( {own ? "own" : ""}" data-message-id=" \){escapeHTML(msgId)}">
-          <div class="message-avatar">${escapeHTML(number)}</div>
+        <article class="message-row ${own ? "own" : ""}" data-message-id="${escapeHTML(message.id)}">
+          <div class="message-avatar">${escapeHTML(String(number).slice(-1))}</div>
           <div class="message-content">
             <div class="message-meta">
+              <strong>${escapeHTML(number)}</strong>
               <span>${escapeHTML(time)}</span>
-              <strong>#${escapeHTML(msgId)}</strong>
             </div>
             <div class="message-bubble">${body}</div>
             <div class="message-actions">
-              \( {own ? `<button type="button" class="mini-action" data-action="delete-chat" data-id=" \){escapeHTML(msgId)}">Mesajı sil</button>` : ""}
-              <button type="button" class="mini-action" data-action="report-message" data-id="\( {escapeHTML(msgId)}" data-number=" \){escapeHTML(number)}">Şikâyet et</button>
+              ${own ? `<button type="button" class="mini-action" data-action="delete-chat" data-id="${escapeHTML(message.id)}">Mesajı sil</button>` : ""}
+              <button type="button" class="mini-action" data-action="report-message" data-id="${escapeHTML(message.id)}" data-number="${escapeHTML(number)}">Şikâyet et</button>
             </div>
           </div>
         </article>
@@ -1974,6 +2000,8 @@
       notify("Mesaj silinemedi: " + getErrorMessage(error), "error");
     }
   }
+
+  /* -------------------- GÖNDERİLER -------------------- */
 
   async function loadPosts() {
     if (!state.session) return;
@@ -2071,25 +2099,27 @@
       return `
         <article class="panel post-card" data-post-id="${escapeHTML(post.id)}">
           <div class="post-header">
-            <span class="avatar">${escapeHTML(number)}</span>
+            <span class="avatar">${escapeHTML(String(number).slice(-1))}</span>
             <div class="post-author">
-              <strong>${escapeHTML(number)}</strong>
+              <strong>Anonim ${escapeHTML(number)}</strong>
               <span>${escapeHTML(formatDate(post.created_at))}</span>
             </div>
             <button type="button" class="icon-btn"
               data-action="report-post" data-id="${escapeHTML(post.id)}"
               data-number="${escapeHTML(number)}" title="Gönderiyi şikâyet et">⚑</button>
           </div>
-          \( {body ? `<div class="post-body"> \){body}</div>` : ""}
+          ${body ? `<div class="post-body">${body}</div>` : ""}
           ${renderPostMedia(media, post.id)}
           <div class="post-footer">
             <span>ANONİM topluluk paylaşımı</span>
-            \( {own ? `<button type="button" class="mini-action" data-action="delete-post" data-id=" \){escapeHTML(post.id)}">Gönderiyi sil</button>` : ""}
+            ${own ? `<button type="button" class="mini-action" data-action="delete-post" data-id="${escapeHTML(post.id)}">Gönderiyi sil</button>` : ""}
           </div>
         </article>
       `;
     }).join("");
   }
+
+  /* -------------------- MEDYA ÖNİZLEME VE YÜKLEME -------------------- */
 
   function clearMediaPreviews() {
     state.previewUrls.forEach(url => URL.revokeObjectURL(url));
@@ -2170,8 +2200,8 @@
       validateMedia(file);
 
       const extension = getFileExtension(file);
-      const safeName = `\( {crypto.randomUUID()}. \){extension}`;
-      const path = `\( {state.user.id}/ \){safeName}`;
+      const safeName = `${crypto.randomUUID()}.${extension}`;
+      const path = `${state.user.id}/${safeName}`;
 
       const { error } = await db.storage
         .from(CONFIG.STORAGE_BUCKET)
@@ -2182,6 +2212,7 @@
         });
 
       if (error) {
+        // Yarım kalan yüklemeleri temizlemeyi dene.
         if (uploaded.length) {
           await db.storage.from(CONFIG.STORAGE_BUCKET).remove(uploaded);
         }
@@ -2278,6 +2309,8 @@
     }
   }
 
+  /* -------------------- MEDYA GÖRÜNTÜLEYİCİ -------------------- */
+
   function openMediaViewer(url, type) {
     if (!url) return;
 
@@ -2302,90 +2335,64 @@
     viewer.classList.remove("active");
   }
 
-  function updateReportTargetUI() {
-    const type = getValue("reportType");
-    const label = $("reportTargetLabel");
-    const input = $("reportTarget");
+  /* -------------------- ŞİKÂYET SİSTEMİ -------------------- */
 
-    if (!label || !input) return;
+function openReport(type, target, number = "") {
+  showScreen("app");
+  activateTab("reportsView");
 
-    if (type === "user") {
-      label.textContent = "Anonim numara";
-      input.placeholder = "Örn. 601";
-    } else if (type === "message") {
-      label.textContent = "Mesaj ID";
-      input.placeholder = "Mesajın #ID değeri";
-    } else if (type === "post") {
-      label.textContent = "Gönderi ID";
-      input.placeholder = "Gönderinin ID değeri";
-    } else {
-      label.textContent = "İçerik veya kullanıcı ID / anonim numara";
-      input.placeholder = "İlgili ID veya anonim numara";
-    }
+  if ($("reportType")) $("reportType").value = type || "";
+  if ($("reportTarget")) $("reportTarget").value = target || "";
+
+  if (number && $("reportReason")) {
+    $("reportReason").placeholder = `Anonim ${number} hakkında açıklamanı yaz...`;
   }
 
-  function openReport(type, target, number = "") {
-    showScreen("app");
-    activateTab("reportsView");
+  $("reportReason")?.focus();
+}
 
-    if ($("reportType")) $("reportType").value = type || "";
-    
-    if (type === "user") {
-      if ($("reportTarget")) $("reportTarget").value = number || target || "";
-    } else {
-      if ($("reportTarget")) $("reportTarget").value = target || "";
-    }
-
-    updateReportTargetUI();
-
-    if (number && $("reportReason")) {
-      $("reportReason").placeholder = `Anonim ${number} hakkında açıklamanı yaz...`;
-    }
-
-    $("reportReason")?.focus();
+async function reportItem() {
+  if (!state.session) {
+    notify("Şikâyet göndermek için giriş yapmalısın.", "warning");
+    return;
   }
 
-  async function reportItem() {
-    if (!state.session) {
-      notify("Şikâyet göndermek için giriş yapmalısın.", "warning");
-      return;
-    }
+  const type = getValue("reportType");
+  const target = getValue("reportTarget");
+  const reason = getValue("reportReason");
 
-    const type = getValue("reportType");
-    const target = getValue("reportTarget");
-    const reason = getValue("reportReason");
-
-    if (!type || !target || !reason) {
-      notify("Lütfen tüm şikâyet alanlarını doldur.", "warning");
-      return;
-    }
-
-    if (reason.length < 8) {
-      notify("Lütfen şikâyet nedenini biraz daha ayrıntılı açıkla.", "warning");
-      return;
-    }
-
-    const button = $("reportSend");
-    setButtonBusy(button, true, "İletiliyor...");
-
-    try {
-      await callFunction({
-        action: "report",
-        target: target,
-        reason: `[${type}] ${reason}`
-      });
-
-      $("reportForm")?.reset();
-      updateReportTargetUI();
-      notify("Şikâyetin moderasyon ekibine iletildi.", "success");
-      activateTab("chatView");
-    } catch (error) {
-      console.error("Şikâyet gönderme hatası:", error);
-      notify("Şikâyet gönderilemedi: " + getErrorMessage(error), "error");
-    } finally {
-      setButtonBusy(button, false);
-    }
+  if (!type || !target || !reason) {
+    notify("Lütfen tüm şikâyet alanlarını doldur.", "warning");
+    return;
   }
+
+  if (reason.length < 8) {
+    notify("Lütfen şikâyet nedenini biraz daha ayrıntılı açıkla.", "warning");
+    return;
+  }
+
+  const button = $("reportSend");
+  setButtonBusy(button, true, "İletiliyor...");
+
+  try {
+    await callFunction({
+      action: "report",
+      target: target,
+      reason: `[${type}] ${reason}`
+    });
+
+    $("reportForm")?.reset();
+    notify("Şikâyetin moderasyon ekibine iletildi.", "success");
+    activateTab("chatView");
+  } catch (error) {
+    console.error("Şikâyet gönderme hatası:", error);
+    notify("Şikâyet gönderilemedi: " + getErrorMessage(error), "error");
+  } finally {
+    setButtonBusy(button, false);
+  }
+}
+
+  /* -------------------- ANONİM NUMARA DEĞİŞTİRME -------------------- */
 
   function updateNextChangeDate(lastChange) {
     const status = $("changeStatus");
@@ -2459,6 +2466,8 @@
     }
   }
 
+  /* -------------------- SUPABASE REALTIME -------------------- */
+
   function unsubscribeRealtime() {
     if (state.realtimeChannel && state.supabase) {
       state.supabase.removeChannel(state.realtimeChannel);
@@ -2496,6 +2505,8 @@
         }
       });
   }
+
+  /* -------------------- OLAY BAĞLANTILARI -------------------- */
 
   function bindEvents() {
     // Ana ekran
@@ -2567,7 +2578,8 @@
     $("signupPrev3")?.addEventListener("click", () => setSignupStep(2));
     $("reg")?.addEventListener("click", registerAccount);
 
-    // Uygulama menüsü \]("[data-view]").forEach(button => {
+    // Uygulama menüsü
+    $$("[data-view]").forEach(button => {
       button.addEventListener("click", () => {
         if (!state.session) return;
         activateTab(button.dataset.view);
@@ -2605,7 +2617,6 @@
       event.preventDefault();
       reportItem();
     });
-    $("reportType")?.addEventListener("change", updateReportTargetUI);
 
     // Medya görüntüleyici
     $("mediaViewerClose")?.addEventListener("click", closeMediaViewer);
@@ -2653,10 +2664,9 @@
     });
   }
 
-  async function startApplication() {
-    // ÖNCE event'leri bağla (Supabase olmasa bile butonlar çalışsın)
-    bindEvents();
+  /* -------------------- BAŞLATMA -------------------- */
 
+  async function startApplication() {
     try {
       if (!window.supabase?.createClient) {
         throw new Error("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
@@ -2676,6 +2686,8 @@
           }
         }
       );
+
+      bindEvents();
 
       // Oturum değişikliklerini takip et.
       state.supabase.auth.onAuthStateChange(async (event, session) => {
