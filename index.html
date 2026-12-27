@@ -1080,6 +1080,16 @@
 
     .phone-step { margin-top: 14px; animation: soft-in .45s cubic-bezier(.22,1,.36,1); }
 
+    /* Gönderi fotoğrafları: büyük ve kırpılmadan */
+    .post-media-grid { gap: 6px; border-radius: 18px; }
+    .post-media-item { aspect-ratio: 1; }
+    .post-media-item:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+    .post-media-item:first-child:nth-last-child(1) { aspect-ratio: auto; min-height: 180px; }
+    .post-media-item:first-child:nth-last-child(1) img,
+    .post-media-item:first-child:nth-last-child(1) video {
+      display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain;
+    }
+
     /* Tema anahtarı */
     .theme-switch { display: flex; align-items: center; justify-content: space-between; width: 100%;
       min-height: 54px; padding: 0 14px; border: 1px solid var(--border); border-radius: 16px;
@@ -2273,6 +2283,7 @@
 
       if (error) throw error;
 
+      await signMedia(data || []);
       renderPosts(data || []);
       state.postsLoaded = true;
     } catch (error) {
@@ -2302,12 +2313,37 @@
     if (!path) return "";
     if (/^https?:\/\//i.test(path)) return path;
 
-    const { data } = requireSupabase()
+    return signedMedia.get(path)?.url || "";
+  }
+
+  // Depolama alanı gizli olduğu için süreli (imzalı) bağlantı kullanılır.
+  const signedMedia = new Map();
+
+  async function signMedia(posts) {
+    const paths = posts
+      .flatMap(post => parseMedia(post.media))
+      .map(item => typeof item === "string" ? item : item.path || item.url || "")
+      .filter(path => path && !/^https?:/i.test(path))
+      .filter(path => !(signedMedia.get(path)?.expires > Date.now()));
+
+    if (!paths.length) return;
+
+    const { data, error } = await requireSupabase()
       .storage
       .from(CONFIG.STORAGE_BUCKET)
-      .getPublicUrl(path);
+      .createSignedUrls(paths, 3600);
 
-    return data?.publicUrl || "";
+    if (error) {
+      console.error("Medya bağlantısı alınamadı:", error);
+      notify("Fotoğraflar yüklenemedi: " + getErrorMessage(error), "error");
+      return;
+    }
+
+    data.forEach((entry, index) => {
+      if (entry.signedUrl) {
+        signedMedia.set(paths[index], { url: entry.signedUrl, expires: Date.now() + 50 * 60 * 1000 });
+      }
+    });
   }
 
   function renderPostMedia(media, postId) {
