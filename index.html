@@ -2337,64 +2337,60 @@
 
   /* -------------------- ŞİKÂYET SİSTEMİ -------------------- */
 
-  function openReport(type, target, number = "") {
-    showScreen("app");
-    activateTab("reportsView");
+function openReport(type, target, number = "") {
+  showScreen("app");
+  activateTab("reportsView");
 
-    if ($("reportType")) $("reportType").value = type || "";
-    if ($("reportTarget")) $("reportTarget").value = target || "";
+  if ($("reportType")) $("reportType").value = type || "";
+  if ($("reportTarget")) $("reportTarget").value = target || "";
 
-    if (number && $("reportReason")) {
-      $("reportReason").placeholder = `Anonim ${number} hakkında açıklamanı yaz...`;
-    }
-
-    $("reportReason")?.focus();
+  if (number && $("reportReason")) {
+    $("reportReason").placeholder = `Anonim ${number} hakkında açıklamanı yaz...`;
   }
 
-  async function reportItem() {
-    if (!state.session) {
-      notify("Şikâyet göndermek için giriş yapmalısın.", "warning");
-      return;
-    }
+  $("reportReason")?.focus();
+}
 
-    const type = getValue("reportType");
-    const target = getValue("reportTarget");
-    const reason = getValue("reportReason");
-
-    if (!type || !target || !reason) {
-      notify("Lütfen tüm şikâyet alanlarını doldur.", "warning");
-      return;
-    }
-
-    if (reason.length < 8) {
-      notify("Lütfen şikâyet nedenini biraz daha ayrıntılı açıkla.", "warning");
-      return;
-    }
-
-    const button = $("reportSend");
-    setButtonBusy(button, true, "İletiliyor...");
-
-    try {
-      /*
-        Backend'in mevcut report sözleşmesi id + reason kullanıyor.
-        Tür bilgisi açıklamaya eklenerek gönderilir.
-      */
-      await callFunction({
-        action: "report",
-        id: target,
-        reason: `[${type}] ${reason}`
-      });
-
-      $("reportForm")?.reset();
-      notify("Şikâyetin moderasyon ekibine iletildi.", "success");
-      activateTab("chatView");
-    } catch (error) {
-      console.error("Şikâyet gönderme hatası:", error);
-      notify("Şikâyet gönderilemedi: " + getErrorMessage(error), "error");
-    } finally {
-      setButtonBusy(button, false);
-    }
+async function reportItem() {
+  if (!state.session) {
+    notify("Şikâyet göndermek için giriş yapmalısın.", "warning");
+    return;
   }
+
+  const type = getValue("reportType");
+  const target = getValue("reportTarget");
+  const reason = getValue("reportReason");
+
+  if (!type || !target || !reason) {
+    notify("Lütfen tüm şikâyet alanlarını doldur.", "warning");
+    return;
+  }
+
+  if (reason.length < 8) {
+    notify("Lütfen şikâyet nedenini biraz daha ayrıntılı açıkla.", "warning");
+    return;
+  }
+
+  const button = $("reportSend");
+  setButtonBusy(button, true, "İletiliyor...");
+
+  try {
+    await callFunction({
+      action: "report",
+      target: target,
+      reason: `[${type}] ${reason}`
+    });
+
+    $("reportForm")?.reset();
+    notify("Şikâyetin moderasyon ekibine iletildi.", "success");
+    activateTab("chatView");
+  } catch (error) {
+    console.error("Şikâyet gönderme hatası:", error);
+    notify("Şikâyet gönderilemedi: " + getErrorMessage(error), "error");
+  } finally {
+    setButtonBusy(button, false);
+  }
+}
 
   /* -------------------- ANONİM NUMARA DEĞİŞTİRME -------------------- */
 
