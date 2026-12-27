@@ -1308,16 +1308,9 @@
     </div>
   </div>
 
-  <!-- 2. BÖLÜMÜ TAM OLARAK BU SATIRIN ALTINA YAPIŞTIR -->
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-
-/* =========================================================
-   ANONİM — UYGULAMA MOTORU
-   HTML bölümündeki ID'lerle eşleştirilmiştir.
-   ========================================================= */
 
 (() => {
   const CONFIG = {
@@ -1357,8 +1350,6 @@
     authReady: false,
     changingView: false
   };
-
-  /* -------------------- GENEL ARAÇLAR -------------------- */
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -1521,8 +1512,6 @@
     }
   }
 
-  /* -------------------- EKRAN YÖNETİMİ -------------------- */
-
   function showScreen(screenId) {
     const target = $(screenId);
     if (!target) {
@@ -1584,8 +1573,6 @@
     activateTab("settingsView");
     loadMyProfile();
   }
-
-  /* -------------------- SUPABASE İŞLEMLERİ -------------------- */
 
   async function callFunction(payload) {
     const db = requireSupabase();
@@ -1699,8 +1686,6 @@
     });
   }
 
-  /* -------------------- GİRİŞ VE KAYIT -------------------- */
-
   async function loginAccount() {
     if (!$("ok2")?.checked) {
       notify("Devam etmek için kullanım kurallarını kabul etmelisin.", "warning");
@@ -1799,11 +1784,6 @@
           password
         });
 
-        /*
-          register işlemi hesabı Edge Function üzerinden oluşturur.
-          Ardından kullanıcı kendi belirlediği anonim numara ve şifreyle
-          Supabase Auth oturumu açar.
-        */
         const { data, error } = await requireSupabase().auth.signInWithPassword({
           email: authEmail(number),
           password
@@ -1842,8 +1822,6 @@
     notify("Telegram botu açıldı. Telefon numaranı bot üzerinden paylaş.", "info");
   }
 
-  /* -------------------- ONAY PENCERESİ -------------------- */
-
   function askConfirm(title, message, confirmText = "Onayla") {
     const overlay = $("dialogOverlay");
     if (!overlay) return Promise.resolve(false);
@@ -1866,8 +1844,6 @@
       state.dialogResolve = null;
     }
   }
-
-  /* -------------------- SOHBET -------------------- */
 
   async function loadChat() {
     if (!state.session) return;
@@ -1999,8 +1975,6 @@
     }
   }
 
-  /* -------------------- GÖNDERİLER -------------------- */
-
   async function loadPosts() {
     if (!state.session) return;
 
@@ -2117,8 +2091,6 @@
     }).join("");
   }
 
-  /* -------------------- MEDYA ÖNİZLEME VE YÜKLEME -------------------- */
-
   function clearMediaPreviews() {
     state.previewUrls.forEach(url => URL.revokeObjectURL(url));
     state.previewUrls = [];
@@ -2210,7 +2182,6 @@
         });
 
       if (error) {
-        // Yarım kalan yüklemeleri temizlemeyi dene.
         if (uploaded.length) {
           await db.storage.from(CONFIG.STORAGE_BUCKET).remove(uploaded);
         }
@@ -2307,8 +2278,6 @@
     }
   }
 
-  /* -------------------- MEDYA GÖRÜNTÜLEYİCİ -------------------- */
-
   function openMediaViewer(url, type) {
     if (!url) return;
 
@@ -2332,8 +2301,6 @@
     container.innerHTML = "";
     viewer.classList.remove("active");
   }
-
-  /* -------------------- ŞİKÂYET SİSTEMİ -------------------- */
 
   function updateReportTargetUI() {
     const type = getValue("reportType");
@@ -2363,7 +2330,6 @@
 
     if ($("reportType")) $("reportType").value = type || "";
     
-    // Kullanıcı seçildiyse sadece numara, mesaj/gönderi seçildiyse ID
     if (type === "user") {
       if ($("reportTarget")) $("reportTarget").value = number || target || "";
     } else {
@@ -2420,8 +2386,6 @@
       setButtonBusy(button, false);
     }
   }
-
-  /* -------------------- ANONİM NUMARA DEĞİŞTİRME -------------------- */
 
   function updateNextChangeDate(lastChange) {
     const status = $("changeStatus");
@@ -2495,8 +2459,6 @@
     }
   }
 
-  /* -------------------- SUPABASE REALTIME -------------------- */
-
   function unsubscribeRealtime() {
     if (state.realtimeChannel && state.supabase) {
       state.supabase.removeChannel(state.realtimeChannel);
@@ -2534,8 +2496,6 @@
         }
       });
   }
-
-  /* -------------------- OLAY BAĞLANTILARI -------------------- */
 
   function bindEvents() {
     // Ana ekran
@@ -2693,9 +2653,10 @@
     });
   }
 
-  /* -------------------- BAŞLATMA -------------------- */
-
   async function startApplication() {
+    // ÖNCE event'leri bağla (Supabase olmasa bile butonlar çalışsın)
+    bindEvents();
+
     try {
       if (!window.supabase?.createClient) {
         throw new Error("Supabase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.");
@@ -2715,8 +2676,6 @@
           }
         }
       );
-
-      bindEvents();
 
       // Oturum değişikliklerini takip et.
       state.supabase.auth.onAuthStateChange(async (event, session) => {
